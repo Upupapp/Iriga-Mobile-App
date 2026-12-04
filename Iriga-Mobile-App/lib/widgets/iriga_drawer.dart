@@ -222,14 +222,7 @@ class _Header extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(AppSpacing.xl, MediaQuery.paddingOf(context).top + AppSpacing.xl, AppSpacing.xl, AppSpacing.xl),
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.only(bottomRight: Radius.circular(28)),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.navy950, AppColors.navy800, AppColors.brand800],
-        ),
-      ),
+      decoration: const BoxDecoration(color: AppColors.navy900),
       // The name and account line beside the photo (owner, 2026-12-02), not
       // stacked under it.
       child: Row(

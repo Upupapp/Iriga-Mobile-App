@@ -26,6 +26,7 @@ import '../../widgets/app_button.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_dialogs.dart';
 import '../../widgets/iriga_art.dart';
+import '../../widgets/iriga_art_classic.dart';
 import '../../widgets/event_card.dart';
 import '../../utils/banner_memory.dart';
 import '../../widgets/occasion_greeting_popup.dart';
@@ -255,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         body: Stack(
           children: [
             // The soft colour wash the frosted panels blur (2026-10 design).
-            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: SoftBackdropPainter()))),
+            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: ClassicSoftBackdropPainter()))),
             RefreshIndicator(
           // It only waited half a second: the counts and Active Requests
           // stayed as loaded at start-up (Iriga bugs QA item 10, seen on
@@ -768,7 +769,7 @@ class _SearchBar extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         onTap: () => _open(context),
-        child: GlassPanel(
+        child: ClassicGlassPanel(
           dark: true,
           blur: 12,
           borderRadius: BorderRadius.circular(AppRadius.full),
@@ -801,7 +802,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassPanel(
+    return ClassicGlassPanel(
       dark: true,
       blur: 10,
       borderRadius: BorderRadius.circular(AppRadius.full),
@@ -860,7 +861,7 @@ class _QuickActions extends StatelessWidget {
     // Glass card + clay icons, the app's signature pairing. Subtle glass
     // with a light blur: it rides over the hero's wave, which softens
     // through it (at the old 62% the navy muddied the labels).
-    return GlassSurface.glass(
+    return ClassicGlassSurface.glass(
       blur: true,
       radius: 28,
       padding: const EdgeInsets.fromLTRB(AppSpacing.xs, AppSpacing.lg, AppSpacing.xs, AppSpacing.md),
@@ -893,7 +894,7 @@ class _QuickAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
           child: Column(
             children: [
-              ClayTile(size: 64, warm: true, child: ClayIcon(glyph, size: 42)),
+              ClassicClayTile(size: 64, warm: true, child: ClassicClayIcon(glyph, size: 42)),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 label,
@@ -1046,13 +1047,13 @@ class _UpdateTile extends StatelessWidget {
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => BalitaPostScreen(announcementId: post.remoteId)),
         ),
-        child: GlassSurface(
+        child: ClassicGlassSurface(
           radius: 24,
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ClayTile(size: 54, radius: 18, child: ClayIcon(ClayGlyph.megaphone, size: 36)),
+              const ClassicClayTile(size: 54, radius: 18, child: ClassicClayIcon(ClayGlyph.megaphone, size: 36)),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -1104,7 +1105,7 @@ class _OverviewStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    return GlassSurface.glass(
+    return ClassicGlassSurface.glass(
       radius: 24,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.md),
       child: LayoutBuilder(
@@ -1224,7 +1225,7 @@ class _NoActiveRequests extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          const ClayTile(size: 44, radius: 14, child: ClayIcon(ClayGlyph.box, size: 28)),
+          const ClassicClayTile(size: 44, radius: 14, child: ClassicClayIcon(ClayGlyph.box, size: 28)),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -1292,11 +1293,11 @@ class _RequestPreviewTile extends StatelessWidget {
         },
         child: Row(
           children: [
-            ClayTile(
+            ClassicClayTile(
               size: 40,
               radius: 12,
               warm: !isDokyu,
-              child: ClayIcon(isDokyu ? ClayGlyph.document : ClayGlyph.heart, size: 26),
+              child: ClassicClayIcon(isDokyu ? ClayGlyph.document : ClayGlyph.heart, size: 26),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

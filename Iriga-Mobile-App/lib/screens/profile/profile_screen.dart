@@ -8,7 +8,6 @@ import '../../services/master_file_service.dart';
 import '../../services/citizen_session_service.dart';
 import '../../services/resident_profile_service.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_status.dart';
 import '../../utils/barangay_name.dart';
@@ -95,13 +94,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.xl + AppSpacing.xs),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [AppColors.navy900, AppColors.navy700, AppColors.brand800],
-                ),
-                boxShadow: AppShadows.float,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                color: AppColors.navy900,
+                boxShadow: [BoxShadow(color: AppColors.navy900.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

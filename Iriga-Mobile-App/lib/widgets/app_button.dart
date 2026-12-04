@@ -11,11 +11,9 @@ enum AppButtonSize { sm, md, lg }
 /// ElevatedButton so styling stays centralized (Section 2 of the alignment
 /// doc).
 ///
-/// The 2026-10 design: pill-shaped, gently raised (one tight neutral shadow,
-/// and a clay highlight on the filled ones), pressing in when touched. No
-/// glow: the coloured halo under a button, and the white one above it that
-/// read as a glow on navy cards, were removed at the owner's request
-/// (2026-10-09).
+/// The 2026-12 design (modern SaaS): flat solid fills, rounded 12, a 1px
+/// edge on the light variants and a hairline shadow, settling by 2% and
+/// darkening a shade when pressed. No gradient, no clay sheen, no glow.
 ///
 /// - [AppButtonVariant.primary] / [AppButtonVariant.gold]: gold with navy
 ///   text, the main action. A module accent (Tulong's green) overrides it.
@@ -83,37 +81,23 @@ class _AppButtonState extends State<AppButton> {
     final accent = widget.accent;
     return switch (widget.variant) {
       AppButtonVariant.primary => _VariantStyle(
-        fill: accent != null
-            ? [Color.lerp(accent, AppColors.surface, 0.12)!, accent]
-            : const [AppColors.gold300, AppColors.gold400, AppColors.gold500],
+        fill: accent ?? AppColors.gold400,
         foreground: accent != null ? AppColors.surface : AppColors.navy950,
-        clay: true,
+        border: accent != null ? null : AppColors.gold500,
       ),
       AppButtonVariant.gold => const _VariantStyle(
-        fill: [AppColors.gold300, AppColors.gold400, AppColors.gold500],
+        fill: AppColors.gold400,
         foreground: AppColors.navy950,
-        clay: true,
+        border: AppColors.gold500,
       ),
-      AppButtonVariant.navy => const _VariantStyle(
-        fill: [AppColors.navy600, AppColors.navy800],
-        foreground: AppColors.surface,
-        clay: true,
+      AppButtonVariant.navy => const _VariantStyle(fill: AppColors.navy900, foreground: AppColors.surface),
+      AppButtonVariant.secondary => const _VariantStyle(
+        fill: AppColors.surface,
+        foreground: AppColors.navy900,
+        border: AppColors.slate300,
       ),
-      AppButtonVariant.secondary => _VariantStyle(
-        fill: [AppColors.surface.withValues(alpha: 0.95), AppColors.slate100.withValues(alpha: 0.95)],
-        foreground: AppColors.navy800,
-        border: AppColors.navy700.withValues(alpha: 0.45),
-      ),
-      AppButtonVariant.ghost => const _VariantStyle(
-        fill: [AppColors.clear, AppColors.clear],
-        foreground: AppColors.slate600,
-        raised: false,
-      ),
-      AppButtonVariant.danger => const _VariantStyle(
-        fill: [AppColors.rose500, AppColors.rose600],
-        foreground: AppColors.surface,
-        clay: true,
-      ),
+      AppButtonVariant.ghost => const _VariantStyle(fill: AppColors.clear, foreground: AppColors.slate600, raised: false),
+      AppButtonVariant.danger => const _VariantStyle(fill: AppColors.rose600, foreground: AppColors.surface),
     };
   }
 
@@ -122,7 +106,7 @@ class _AppButtonState extends State<AppButton> {
     final c = _colors;
     final enabled = !widget.loading && widget.onPressed != null;
     final down = _pressed && enabled;
-    final radius = BorderRadius.circular(AppRadius.full);
+    final radius = BorderRadius.circular(AppRadius.md);
 
     final label = Row(
       mainAxisSize: widget.fullWidth ? MainAxisSize.max : MainAxisSize.min,
@@ -138,7 +122,7 @@ class _AppButtonState extends State<AppButton> {
         Flexible(
           child: Text(
             widget.label,
-            style: AppTypography.button.copyWith(color: c.foreground, fontSize: _fontSize, fontWeight: FontWeight.w700),
+            style: AppTypography.button.copyWith(color: c.foreground, fontSize: _fontSize, fontWeight: FontWeight.w600),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -149,16 +133,11 @@ class _AppButtonState extends State<AppButton> {
       ],
     );
 
-    // Raised at rest, pressed in while touched: the shadow tightens and the
-    // whole button settles a little. Tight and neutral, never a glow.
+    // A hairline-tight shadow at rest (Tailwind's shadow-xs); pressed, it
+    // goes and the button settles by 2%. Flat: no gradient, no sheen.
     final shadows = <BoxShadow>[
-      if (enabled && c.raised)
-        BoxShadow(
-          color: AppColors.navy900.withValues(alpha: down ? 0.10 : 0.18),
-          blurRadius: down ? 3 : 6,
-          offset: Offset(0, down ? 1 : 3),
-          spreadRadius: -1,
-        ),
+      if (enabled && c.raised && !down)
+        BoxShadow(color: AppColors.navy900.withValues(alpha: 0.08), blurRadius: 2, offset: const Offset(0, 1)),
     ];
 
     // Announced as a button, with its label, as one node.
@@ -178,7 +157,7 @@ class _AppButtonState extends State<AppButton> {
         child: Opacity(
           opacity: widget.onPressed == null && !widget.loading ? 0.45 : 1,
           child: AnimatedScale(
-            scale: down ? 0.97 : 1,
+            scale: down ? 0.98 : 1,
             duration: const Duration(milliseconds: 90),
             curve: Curves.easeOut,
             child: AnimatedContainer(
@@ -186,21 +165,10 @@ class _AppButtonState extends State<AppButton> {
               width: widget.fullWidth ? double.infinity : null,
               decoration: BoxDecoration(
                 borderRadius: radius,
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c.fill),
-                border: c.border != null ? Border.all(color: c.border!, width: 1.3) : null,
+                color: down && c.fill != AppColors.clear ? Color.lerp(c.fill, AppColors.navy950, 0.06) : c.fill,
+                border: c.border != null ? Border.all(color: c.border!) : null,
                 boxShadow: shadows,
               ),
-              // The clay sheen across the upper half of a filled button.
-              foregroundDecoration: c.clay
-                  ? BoxDecoration(
-                      borderRadius: radius,
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.center,
-                        colors: [AppColors.surface.withValues(alpha: down ? 0.10 : 0.30), AppColors.surface.withValues(alpha: 0)],
-                      ),
-                    )
-                  : null,
               child: Material(
                 color: AppColors.clear,
                 borderRadius: radius,
@@ -228,21 +196,12 @@ class _AppButtonState extends State<AppButton> {
 }
 
 class _VariantStyle {
-  final List<Color> fill;
+  final Color fill;
   final Color foreground;
   final Color? border;
 
-  /// A filled button with a clay sheen.
-  final bool clay;
-
-  /// Sits on the page with a small shadow (all but the text-only ghost).
+  /// Sits on the page with a hairline shadow (all but the text-only ghost).
   final bool raised;
 
-  const _VariantStyle({
-    required this.fill,
-    required this.foreground,
-    this.border,
-    this.clay = false,
-    this.raised = true,
-  });
+  const _VariantStyle({required this.fill, required this.foreground, this.border, this.raised = true});
 }

@@ -50,41 +50,17 @@ class IrigaCurvedNavPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = pillPath(size, bottomInset: bottomInset);
-    final bounds = path.getBounds();
 
-    // A deep, soft float shadow under the whole pill.
+    // One soft lift under the whole pill (2026-12: flat, no glass rim).
     canvas.drawPath(
-      path.shift(const Offset(0, 8)),
+      path.shift(const Offset(0, 6)),
       Paint()
         ..color = shadowColor
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
     );
 
-    // Frosted body: translucent white, brighter at the top.
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          // Frosted but mostly opaque (2026-10 refinement): the content
-          // scrolling under it softens through, the icons stay crisp.
-          colors: [surfaceColor.withValues(alpha: 0.92), surfaceColor.withValues(alpha: 0.84)],
-        ).createShader(bounds),
-    );
-
-    // Inner light along the top rim, the glass catching light.
-    canvas.save();
-    canvas.clipPath(path);
-    canvas.drawPath(
-      path.shift(const Offset(0, 3)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..color = surfaceColor.withValues(alpha: 0.9)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
-    canvas.restore();
+    // Solid white body: a translucent bar let busy content muddy the icons.
+    canvas.drawPath(path, Paint()..color = surfaceColor);
 
     canvas.drawPath(
       path,

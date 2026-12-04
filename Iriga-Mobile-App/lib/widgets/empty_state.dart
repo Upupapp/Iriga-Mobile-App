@@ -131,9 +131,9 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
               begin: Alignment(-1 + _controller.value * 2, 0),
               end: Alignment(1 + _controller.value * 2, 0),
               colors: [
-                AppColors.surface.withValues(alpha: 0.55),
-                AppColors.brand100.withValues(alpha: 0.75),
-                AppColors.surface.withValues(alpha: 0.55),
+                AppColors.slate100,
+                AppColors.slate200,
+                AppColors.slate100,
               ],
             ),
           ),

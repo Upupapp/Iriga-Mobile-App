@@ -9,16 +9,15 @@ import 'app_typography.dart';
 /// colors/type/radii from here (or the token files it composes) rather than
 /// hard-coding values — see IRIGA_MOBILE_WEB_ALIGNMENT.md Section 1.
 ///
-/// The 2026-10 design (docs/DESIGN_GUIDELINES.md, "Clay, glass, neumorphism"):
-/// navy is identity and structure, gold is action and selection, translucent
-/// white is content, soft shadow is depth, clay is personality. Every page
-/// sits on the soft colour backdrop ([BackdropPageTransitionsBuilder]) so the
-/// glass surfaces above it read as glass; fields are soft neumorphic wells;
-/// selection is gold.
+/// The 2026-12 design (docs/DESIGN_GUIDELINES.md §0, "Modern SaaS"): flat
+/// white surfaces with 1px slate hairlines on a quiet canvas, rounded 12
+/// controls, brand-blue focus rings, Ribbon Yellow for the one main action,
+/// navy for structure. No glass, no clay, no gradients outside the brand
+/// moments (splash, onboarding, sign-in).
 class AppTheme {
   AppTheme._();
 
-  static const _fieldRadius = BorderRadius.all(Radius.circular(AppRadius.lg));
+  static const _fieldRadius = BorderRadius.all(Radius.circular(AppRadius.md));
 
   static ThemeData get light {
     final base = ThemeData(
@@ -69,24 +68,29 @@ class AppTheme {
       // Sheets and dialogs: near-opaque frosted white, generous radius, a
       // handle on sheets. Readability first: barely translucent.
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: AppColors.surface.withValues(alpha: 0.97),
+        backgroundColor: AppColors.surface,
         surfaceTintColor: AppColors.clear,
         showDragHandle: false,
         dragHandleColor: AppColors.slate300,
         modalBarrierColor: AppColors.navy950.withValues(alpha: 0.45),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surface.withValues(alpha: 0.97),
+        backgroundColor: AppColors.surface,
         surfaceTintColor: AppColors.clear,
         barrierColor: AppColors.navy950.withValues(alpha: 0.45),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
         titleTextStyle: AppTypography.h3.copyWith(fontWeight: FontWeight.w700, color: AppColors.navy900),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: AppColors.surface.withValues(alpha: 0.97),
+        color: AppColors.surface,
         surfaceTintColor: AppColors.clear,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+        elevation: 6,
+        shadowColor: AppColors.navy900.withValues(alpha: 0.25),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          side: const BorderSide(color: AppColors.slate200),
+        ),
         textStyle: const TextStyle(fontSize: AppTextSize.body, color: AppColors.navy900),
       ),
       dropdownMenuTheme: DropdownMenuThemeData(
@@ -96,39 +100,40 @@ class AppTheme {
           shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg))),
         ),
       ),
-      chipTheme: ChipThemeData(
-        shape: const StadiumBorder(),
-        side: BorderSide(color: AppColors.surface.withValues(alpha: 0.9)),
-        backgroundColor: AppColors.surface.withValues(alpha: 0.7),
-        selectedColor: AppColors.gold400,
-        checkmarkColor: AppColors.navy950,
-        labelStyle: const TextStyle(fontSize: AppTextSize.helper, fontWeight: FontWeight.w600, color: AppColors.navy800),
-        secondaryLabelStyle: const TextStyle(fontSize: AppTextSize.helper, fontWeight: FontWeight.w700, color: AppColors.navy950),
+      // Chips: white with a slate edge; selected is navy with white text,
+      // the "filter pill" of SaaS toolbars.
+      chipTheme: const ChipThemeData(
+        shape: StadiumBorder(),
+        side: BorderSide(color: AppColors.slate200),
+        backgroundColor: AppColors.surface,
+        selectedColor: AppColors.brand50,
+        checkmarkColor: AppColors.brand700,
+        labelStyle: TextStyle(fontSize: AppTextSize.helper, fontWeight: FontWeight.w600, color: AppColors.navy800),
+        secondaryLabelStyle: TextStyle(fontSize: AppTextSize.helper, fontWeight: FontWeight.w600, color: AppColors.brand700),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.surface.withValues(alpha: 0.85),
+        color: AppColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          side: const BorderSide(color: AppColors.surface),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: const BorderSide(color: AppColors.slate200),
         ),
         margin: EdgeInsets.zero,
       ),
-      // Fields: soft neumorphic wells — a gently sunken grey-white face with
-      // a bright lip, navy text, a gold edge while focused and a red one in
-      // error. 16 vertical padding: some residents are older adults who need
+      // Fields: flat white with a slate edge, brand blue while focused and
+      // red in error — the SaaS form field. 16 vertical padding: some residents are older adults who need
       // clearly separated, easy-to-target fields.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.slate100.withValues(alpha: 0.85),
+        fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
-        prefixIconColor: AppColors.navy600,
-        suffixIconColor: AppColors.navy600,
+        prefixIconColor: AppColors.slate500,
+        suffixIconColor: AppColors.slate500,
         // A slate hairline at rest (it was white, and on the light page a
         // field could go unnoticed): identifiable at a glance.
-        border: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300, width: 1.2)),
-        enabledBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300, width: 1.2)),
-        focusedBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.gold500, width: 1.8)),
+        border: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300)),
+        enabledBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate300)),
+        focusedBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.brand500, width: 1.6)),
         errorBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.rose500, width: 1.4)),
         focusedErrorBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.rose600, width: 1.8)),
         disabledBorder: const OutlineInputBorder(borderRadius: _fieldRadius, borderSide: BorderSide(color: AppColors.slate200)),
@@ -143,17 +148,17 @@ class AppTheme {
           foregroundColor: AppColors.navy950,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          shape: const StadiumBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           textStyle: AppTypography.button,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy800,
-          backgroundColor: AppColors.surface.withValues(alpha: 0.6),
-          side: BorderSide(color: AppColors.navy700.withValues(alpha: 0.45), width: 1.3),
+          foregroundColor: AppColors.navy900,
+          backgroundColor: AppColors.surface,
+          side: const BorderSide(color: AppColors.slate300),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          shape: const StadiumBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           textStyle: AppTypography.button,
         ),
       ),
@@ -161,59 +166,64 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.brand700,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.md),
-          shape: const StadiumBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           textStyle: AppTypography.button,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: AppColors.navy800)),
-      // Pills, like every other action.
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(shape: StadiumBorder()),
-      // Gold means "on" / "selected" everywhere.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+        elevation: 3,
+        highlightElevation: 1,
+      ),
+      // Brand blue means "on" (the SaaS toggle): white thumb on a blue track.
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy900 : AppColors.surface),
-        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.gold400 : AppColors.slate200),
-        trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.gold500 : AppColors.slate300),
+        thumbColor: WidgetStateProperty.resolveWith((s) => AppColors.surface),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.brand500 : AppColors.slate300),
+        trackOutlineColor: const WidgetStatePropertyAll(AppColors.clear),
       ),
       checkboxTheme: CheckboxThemeData(
-        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy700 : AppColors.clear),
-        checkColor: const WidgetStatePropertyAll(AppColors.gold300),
-        side: const BorderSide(color: AppColors.navy600, width: 1.6),
+        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.brand500 : AppColors.surface),
+        checkColor: const WidgetStatePropertyAll(AppColors.surface),
+        side: const BorderSide(color: AppColors.slate400, width: 1.4),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm - 2)),
       ),
       radioTheme: RadioThemeData(
-        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy700 : AppColors.navy600),
+        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.brand500 : AppColors.slate400),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.navy700,
+        color: AppColors.brand500,
         linearTrackColor: AppColors.slate200,
-        circularTrackColor: AppColors.gold200,
+        circularTrackColor: AppColors.slate200,
       ),
-      sliderTheme: const SliderThemeData(activeTrackColor: AppColors.gold500, thumbColor: AppColors.navy800),
+      sliderTheme: const SliderThemeData(activeTrackColor: AppColors.brand500, thumbColor: AppColors.brand500, inactiveTrackColor: AppColors.slate200),
       tabBarTheme: const TabBarThemeData(
         labelColor: AppColors.navy900,
-        unselectedLabelColor: AppColors.slate500,
-        indicatorColor: AppColors.gold500,
+        unselectedLabelColor: AppColors.textMuted,
+        indicatorColor: AppColors.navy900,
+        dividerColor: AppColors.slate200,
+        indicatorSize: TabBarIndicatorSize.label,
       ),
       listTileTheme: const ListTileThemeData(iconColor: AppColors.navy700, textColor: AppColors.navy900),
       datePickerTheme: DatePickerThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: AppColors.clear,
-        headerBackgroundColor: AppColors.navy800,
+        headerBackgroundColor: AppColors.navy900,
         headerForegroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        todayBorder: const BorderSide(color: AppColors.gold500, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
+        todayBorder: const BorderSide(color: AppColors.brand500, width: 1.5),
         todayForegroundColor: const WidgetStatePropertyAll(AppColors.navy900),
-        dayBackgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.gold400 : null),
-        dayForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy950 : null),
-        yearBackgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.gold400 : null),
-        yearForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.navy950 : null),
+        dayBackgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.brand500 : null),
+        dayForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.surface : null),
+        yearBackgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.brand500 : null),
+        yearForegroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.surface : null),
         confirmButtonStyle: TextButton.styleFrom(foregroundColor: AppColors.navy800),
         cancelButtonStyle: TextButton.styleFrom(foregroundColor: AppColors.slate600),
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        dialHandColor: AppColors.gold400,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.xl)),
+        dialHandColor: AppColors.brand500,
         hourMinuteColor: AppColors.slate100,
       ),
       dividerTheme: const DividerThemeData(color: AppColors.slate200, thickness: 1, space: 1),
@@ -226,11 +236,12 @@ class AppTheme {
         elevation: 0,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.navy900.withValues(alpha: 0.95),
+        backgroundColor: AppColors.navy950,
         contentTextStyle: const TextStyle(color: AppColors.surface, fontFamily: AppTypography.sans),
         actionTextColor: AppColors.gold300,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+        elevation: 4,
       ),
     );
   }

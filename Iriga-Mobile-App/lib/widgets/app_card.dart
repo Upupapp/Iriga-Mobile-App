@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import '../theme/app_spacing.dart';
 import 'iriga_art.dart';
 
-/// The app's card: glass with a gradient (2026-10 design, see
-/// [GlassSurface]) — a translucent white-to-blue-to-gold fill, a sheen, a
-/// lit gradient rim and a soft blue glow, rounded 20px.
+/// The app's card (2026-12 redesign, see [GlassSurface]): flat white, a 1px
+/// slate hairline and a tight low shadow, rounded 16. Tappable cards get an
+/// ink ripple clipped to the same shape.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -48,17 +48,17 @@ class AppCard extends StatelessWidget {
     // at all under the finger. Found by the FE 03 device walk.
     final inner = Material(type: MaterialType.transparency, child: child);
     final content = glass
-        ? GlassSurface.glass(radius: AppRadius.xl, padding: padding, tint: tint, child: inner)
+        ? GlassSurface.glass(radius: AppRadius.lg, padding: padding, tint: tint, child: inner)
         : frosted
-        ? GlassSurface.frosted(radius: AppRadius.xl, padding: padding, child: inner)
-        : GlassSurface(radius: AppRadius.xl, padding: padding, tint: tint, child: inner);
+        ? GlassSurface.frosted(radius: AppRadius.lg, padding: padding, child: inner)
+        : GlassSurface(radius: AppRadius.lg, padding: padding, tint: tint, child: inner);
 
     if (onTap == null) return content;
 
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppRadius.xl),
-      child: InkWell(borderRadius: BorderRadius.circular(AppRadius.xl), onTap: onTap, child: content),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(borderRadius: BorderRadius.circular(AppRadius.lg), onTap: onTap, child: content),
     );
   }
 }

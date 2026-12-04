@@ -189,13 +189,7 @@ class _EventPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.brand100, AppColors.cyan50],
-        ),
-      ),
+      decoration: const BoxDecoration(color: AppColors.brand50),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
