@@ -1,6 +1,7 @@
-// The opening film's sea (lib/screens/splash/opening_film.dart), ported from
+// The opening film's Lake Buhi (lib/screens/splash/opening_film.dart), from
 // the owner's "Iriga Opening Animation" prototype (2026-12-01): perspective
-// swells, glints, the drop's ripples and the wave's swell, all procedural.
+// swells, glints, the drop's ripples and the swell the rising mountain
+// pushes, all procedural.
 // Coordinates are the film's 360 x 760 design space: uScale and uOffset map
 // the screen onto it, as the film's cover fit does.
 #version 460 core

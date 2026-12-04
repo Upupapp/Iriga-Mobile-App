@@ -7,7 +7,8 @@ import 'app_colors.dart';
 ///
 /// The film is drawn in the Iriga palette ([AppColors]: Iriga Navy, Iriga
 /// Blue, Sky Tint, Ribbon Yellow, Hill Green); these are only the extra
-/// shades its painted rice, palm, water drop and light need. They belong to
+/// shades its painted dawn, mountain, fish, rice, palm, water drop and light
+/// need. They belong to
 /// the artwork, not to the interface: never use them for UI.
 class OpeningColors {
   OpeningColors._();
@@ -19,7 +20,7 @@ class OpeningColors {
   static const gold = AppColors.gold500;
   static const green = AppColors.emerald500;
 
-  /// The sea without shaders: the horizon's blue into the deep.
+  /// The lake without shaders: the horizon's blue into the deep.
   static const seaFallbackTop = Color(0xFF123F7A);
   static const seaFallbackDeep = Color(0xFF061A3D);
 
@@ -32,6 +33,21 @@ class OpeningColors {
   /// Shadows: under the seal, and behind the name and tagline.
   static const shade = Color(0xFF020A1E);
   static const textShade = Color(0xFF030E24);
+
+  // Dawn over Lake Buhi: the sky warming from the horizon up.
+  static const dawnHigh = Color(0xFF6B4FA8);
+  static const dawnLow = Color(0xFFF59E5B);
+
+  // Mount Iriga: night blue at first light, green once the day is up, and
+  // the breach's inner face.
+  static const mountainNightTop = Color(0xFF173C7A);
+  static const mountainNightBase = Color(0xFF071A45);
+  static const mountainDayTop = Color(0xFF2F8A62);
+  static const mountainDayBase = Color(0xFF0F4A3A);
+  static const breachDay = Color(0xFF6E8A4A);
+
+  /// A sinarapan's back, between its flashes.
+  static const fishBody = Color(0xFF9FC4E8);
 
   // Rice: leaves dark to light, the stem into the ripe head, the grains.
   static const riceLeafDark = Color(0xFF0C5A3C);

@@ -229,15 +229,10 @@ flutter:
     - assets/images/Logo/NDRRMO-removebg-preview.png
     - assets/images/Logo/OSCA-removebg-preview.png
     - assets/images/Logo/PDAO-removebg-preview.png
-    # The opening film's map of Iriga and its lit edge (owner's "Iriga Opening
-    # Animation", 2026-12-01): lib/screens/splash/opening_film.dart.
-    - assets/images/opening/map.png
-    - assets/images/opening/map_edge.png
 
-  # The opening film's sea and wave (lib/screens/splash/opening_film.dart).
+  # The opening film's Lake Buhi (lib/screens/splash/opening_film.dart).
   shaders:
     - shaders/opening_sea.frag
-    - shaders/opening_wave.frag
 
   # Inter and Lora are bundled as variable fonts (single file, multiple
   # weight entries), matching resources/css/app.css in the Web Admin, which

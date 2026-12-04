@@ -3,44 +3,53 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/opening_colors.dart';
 import '../../widgets/seal_badge.dart';
 
-/// The opening film (owner, 2026-12-01: the "Iriga Opening Animation"
-/// prototype), played by [SplashScreen] before the welcome pages.
+/// The opening film, played by [SplashScreen] before the welcome pages:
+/// "Sumagang", a sunrise over Lake Buhi (2026-12-04).
 ///
-/// One continuous shot, drawn for a 360 x 760 phone and scaled to cover any
-/// screen: a drop of Iriga's sea breaks the water (0 - 0.8 s); the swell rises
-/// into a wave that washes the map of Iriga into view (0.8 - 1.8 s); rice and
-/// palm grow where it fell (1.8 - 2.8 s); map, rice and palm glide into the
-/// seal as a ripple opens it (2.8 - 4.0 s); the seal lifts, a gold flare draws
-/// the tagline's rules and the name rises (4.0 - 5.0 s). The prototype's last
-/// scene, the tide becoming a sign-up sheet, is left out by the owner's
-/// choice: the welcome pages follow instead.
+/// Iriga's motto, on its seal, is *I-raga sa Sumagang*: "there is land at
+/// Sumagang". Sumagang is the old name of Mount Iriga (Mount Asog) and means
+/// "sunrise"; the city's name is said to come from the same words, from the
+/// flooded Bua settlement that moved to the high ground at the mountain's
+/// foot. The film tells that in one continuous shot, drawn for a 360 x 760
+/// phone and scaled to cover any screen:
 ///
-/// The sea and the wave are fragment shaders (shaders/opening_*.frag); where
-/// shaders cannot load, the sea is a still gradient and the wave is left out.
-/// Everything else is painted here from the prototype's own drawing code. The
+/// * 0 - 0.8 s: before dawn, a drop falls into Lake Buhi.
+/// * 0.4 - 1.9 s: the sun rises, and Mount Iriga rises out of the water in
+///   front of it, its breached crater lit gold along the rim, its reflection
+///   and the sun's road laid on the lake.
+/// * 1.0 - 2.7 s: a school of sinarapan, Lake Buhi's tiny fish, glints across
+///   the water.
+/// * 1.85 - 2.8 s: rice for the Tinagba harvest and a coconut palm grow in the
+///   foreground, as the mountain turns green in the daylight.
+/// * 2.85 - 4.0 s: mountain, rice and palm glide into their places on the
+///   seal (which carries all three) as a ripple opens it.
+/// * 4.0 - 5.0 s: the seal lifts, a gold flare draws the motto's rules, and
+///   the name and the motto rise.
+///
+/// The lake is a fragment shader (shaders/opening_sea.frag); where shaders
+/// cannot load it is a still gradient. Everything else is painted here. The
 /// seal is a widget, the welcome pages' [SealBadge], so it can fly into their
 /// header when the film hands over.
 class OpeningFilm extends StatefulWidget {
   const OpeningFilm({super.key, required this.time});
 
-  /// Seconds into the film. Past [end] only the sea keeps moving.
+  /// Seconds into the film. Past [end] only the lake keeps moving.
   final double time;
 
-  /// The film's length: the name and tagline are fully in.
+  /// The film's length: the name and motto are fully in.
   static const end = 5.0;
 
-  /// The name over the sea.
+  /// The name, and the city's motto from its seal.
   static const title = 'LUNGSOD NG IRIGA';
-  static const tagline = 'SERBISYONG MAY PUSO';
+  static const tagline = 'I-RAGA SA SUMAGANG';
 
-  /// Starts loading the shaders and artwork, so the first frames have them.
+  /// Starts loading the lake's shader, so the first frames have it.
   static Future<void> preload() => _FilmAssets.load();
 
   @override
@@ -85,8 +94,9 @@ class _OpeningFilmState extends State<OpeningFilm> {
         return Stack(
           fit: StackFit.expand,
           children: [
-            CustomPaint(painter: _SeaPainter(t, scale, offset)),
-            design(CustomPaint(painter: _FilmPainter(t, _FilmAssets.map, _FilmAssets.edge))),
+            CustomPaint(painter: _LakePainter(t, scale, offset)),
+            design(CustomPaint(painter: _DawnPainter(t))),
+            design(CustomPaint(painter: _FilmPainter(t))),
             design(
               Stack(
                 clipBehavior: Clip.none,
@@ -113,7 +123,6 @@ class _OpeningFilmState extends State<OpeningFilm> {
               ),
             ),
             design(CustomPaint(painter: _LightPainter(t))),
-            CustomPaint(painter: _WavePainter(t, scale, offset)),
             design(
               Stack(
                 children: [
@@ -174,7 +183,7 @@ class _OpeningFilmState extends State<OpeningFilm> {
   }
 }
 
-/// One of the gold rules either side of the tagline, drawn out from the text.
+/// One of the gold rules either side of the motto, drawn out from the text.
 class _Rule extends StatelessWidget {
   const _Rule({required this.grow, required this.from});
 
@@ -190,7 +199,7 @@ class _Rule extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// The film's clock: the prototype's own timings and easings.
+// The film's clock: timings and easings.
 
 const _w = 360.0, _h = 760.0;
 const _hor = 440.0, _imp = 488.0, _cx = 180.0, _cy = 330.0;
@@ -203,11 +212,17 @@ double _oQ(double p) => 1 - math.pow(1 - p, 5).toDouble();
 double _ioC(double p) => p < .5 ? 4 * p * p * p : 1 - math.pow(-2 * p + 2, 3) / 2;
 double _iQ(double p) => p * p;
 
-/// Where the wave's head is.
-double _tipX(double t) => _lerp(-30, 470, _ioC(_seg(t, .78, 1.9)));
+/// The swell the rising mountain pushes across the lake, left to right.
+double _swellX(double t) => _lerp(-30, 470, _ioC(_seg(t, .7, 2.0)));
 
 /// The whole scene breathes in, very slightly, and back by 4.2 s.
 double _zoom(double t) => 1 + .045 * math.sin(math.pi * _seg(t, 0, 4.2));
+
+/// How far day has come: the mountain's night blue turns to green.
+double _day(double t) => _seg(t, .9, 2.4);
+
+/// How far mountain, rice and palm have glided into the seal.
+double _gather(double t) => _ioC(_seg(t, 2.85, 3.45));
 
 /// The seal's centre height, radius, how far its ripple has opened, and
 /// opacity, at [t].
@@ -223,8 +238,8 @@ class _SealGeom {
   final double y, r, rr, a;
 }
 
-/// The prototype's seeded randomness, so the drop's crown and the wave's
-/// spray fall the same way every time.
+/// Seeded randomness, so the drop's crown and the school of fish fall the
+/// same way every time.
 class _Rnd {
   int _seed = 7;
   double next() {
@@ -238,14 +253,13 @@ class _Crown {
   final double vx, vy, r;
 }
 
-class _Spray {
-  const _Spray(this.b, this.dy, this.vx, this.vy, this.r);
-  final double b, dy, vx, vy, r;
+/// One sinarapan: where it swims in the school, its own wiggle, its size.
+class _Fish {
+  const _Fish(this.dx, this.dy, this.ph, this.len);
+  final double dx, dy, ph, len;
 }
 
-/// The crown's droplets, then the spray's, from one seeded sequence in the
-/// prototype's order.
-final ({List<_Crown> crown, List<_Spray> spray}) _particles = () {
+final ({List<_Crown> crown, List<_Fish> school}) _particles = () {
   final rnd = _Rnd();
   final crown = <_Crown>[];
   for (var i = 0; i < 9; i++) {
@@ -254,25 +268,22 @@ final ({List<_Crown> crown, List<_Spray> spray}) _particles = () {
     final r = 1 + rnd.next() * 1.1;
     crown.add(_Crown(vx, vy, r));
   }
-  final spray = <_Spray>[];
-  for (var i = 0; i < 30; i++) {
-    final dy = rnd.next() * 60 - 40;
-    final vx = 40 + rnd.next() * 90;
-    final vy = -(30 + rnd.next() * 80);
-    final r = .7 + rnd.next() * 1.4;
-    spray.add(_Spray(.9 + i * .03, dy, vx, vy, r));
+  final school = <_Fish>[];
+  for (var i = 0; i < 34; i++) {
+    // A loose teardrop: dense at the head, trailing out behind.
+    final back = rnd.next();
+    final dx = -back * back * 90 + rnd.next() * 14;
+    final dy = (rnd.next() - .5) * (14 + 30 * back);
+    school.add(_Fish(dx, dy, rnd.next() * math.pi * 2, 5 + rnd.next() * 3));
   }
-  return (crown: crown, spray: spray);
+  return (crown: crown, school: school);
 }();
 
 // ---------------------------------------------------------------------------
-// Shaders and artwork, loaded once.
+// The lake's shader, loaded once.
 
 class _FilmAssets {
-  static ui.FragmentProgram? sea;
-  static ui.FragmentProgram? wave;
-  static ui.Image? map;
-  static ui.Image? edge;
+  static ui.FragmentProgram? lake;
   static bool ready = false;
   static Future<void>? _loading;
 
@@ -280,36 +291,19 @@ class _FilmAssets {
 
   static Future<void> _load() async {
     try {
-      sea = await ui.FragmentProgram.fromAsset('shaders/opening_sea.frag');
+      lake = await ui.FragmentProgram.fromAsset('shaders/opening_sea.frag');
     } catch (_) {
-      // The still sea stands in.
+      // The still lake stands in.
     }
-    try {
-      wave = await ui.FragmentProgram.fromAsset('shaders/opening_wave.frag');
-    } catch (_) {
-      // No wave; the map still appears with the sweep of light.
-    }
-    map = await _image('assets/images/opening/map.png');
-    edge = await _image('assets/images/opening/map_edge.png');
     ready = true;
-  }
-
-  static Future<ui.Image?> _image(String asset) async {
-    try {
-      final data = await rootBundle.load(asset);
-      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-      return (await codec.getNextFrame()).image;
-    } catch (_) {
-      return null;
-    }
   }
 }
 
 // ---------------------------------------------------------------------------
-// The sea: a shader over the whole screen, mapped onto the design space.
+// Lake Buhi: a shader over the whole screen, mapped onto the design space.
 
-class _SeaPainter extends CustomPainter {
-  _SeaPainter(this.t, this.scale, this.offset);
+class _LakePainter extends CustomPainter {
+  _LakePainter(this.t, this.scale, this.offset);
 
   final double t, scale;
   final Offset offset;
@@ -317,14 +311,14 @@ class _SeaPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final a = _seg(t, 0, .8);
-    final swA = _seg(t, .78, .95) * (1 - _seg(t, 1.8, 2.3));
-    final program = _FilmAssets.sea;
+    final swA = .6 * _seg(t, .7, .95) * (1 - _seg(t, 1.8, 2.3));
+    final program = _FilmAssets.lake;
     if (program != null) {
       final shader = program.fragmentShader()
         ..setFloat(0, t)
         ..setFloat(1, a)
         ..setFloat(2, _hor)
-        ..setFloat(3, _tipX(t))
+        ..setFloat(3, _swellX(t))
         ..setFloat(4, swA)
         ..setFloat(5, 1)
         ..setFloat(6, .5)
@@ -350,49 +344,256 @@ class _SeaPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SeaPainter old) => old.t != t || old.scale != scale || old.offset != offset;
+  bool shouldRepaint(_LakePainter old) => old.t != t || old.scale != scale || old.offset != offset;
 }
 
 // ---------------------------------------------------------------------------
-// The wave: its own shader layer, made of the same sea water.
+// Sumagang: the dawn sky, the sun, and Mount Iriga rising out of the lake.
 
-class _WavePainter extends CustomPainter {
-  _WavePainter(this.t, this.scale, this.offset);
+Color _cloud(double a) => OpeningColors.cloud.withValues(alpha: _cl(a));
+Color _gold(double a) => OpeningColors.gold.withValues(alpha: _cl(a));
 
-  final double t, scale;
-  final Offset offset;
+/// Mount Iriga in its own space: the foot of its slopes on the waterline at
+/// y = 0, the summit about 142 up. The cone's top is broken open on one side,
+/// the great breach its collapse left (the slide that dammed Lake Buhi).
+final Path _mountain = Path()
+  ..moveTo(-240, 0)
+  ..cubicTo(-150, -18, -72, -88, -30, -136)
+  ..lineTo(-22, -142)
+  ..cubicTo(-14, -132, -6, -114, 2, -107)
+  ..cubicTo(10, -113, 18, -125, 26, -133)
+  ..lineTo(33, -130)
+  ..cubicTo(72, -92, 150, -20, 250, 0)
+  ..close();
+
+/// The breach's inner face, falling away from the broken rim.
+final Path _breach = Path()
+  ..moveTo(-22, -142)
+  ..cubicTo(-14, -132, -6, -114, 2, -107)
+  ..cubicTo(10, -113, 18, -125, 26, -133)
+  ..cubicTo(36, -104, 40, -76, 30, -52)
+  ..cubicTo(12, -64, -10, -70, -26, -88)
+  ..cubicTo(-30, -108, -28, -126, -22, -142)
+  ..close();
+
+/// The sunlit edge: the rim and the flank facing the sun.
+final Path _rimLight = Path()
+  ..moveTo(-22, -142)
+  ..cubicTo(-14, -132, -6, -114, 2, -107)
+  ..cubicTo(10, -113, 18, -125, 26, -133)
+  ..lineTo(33, -130)
+  ..cubicTo(72, -92, 150, -20, 250, 0);
+
+/// Ridges running down the flanks.
+const _ridges = [
+  (Offset(-22, -142), Offset(-52, -80), Offset(-110, -10)),
+  (Offset(33, -130), Offset(64, -70), Offset(118, -8)),
+  (Offset(30, -52), Offset(36, -28), Offset(52, -4)),
+];
+
+class _DawnPainter extends CustomPainter {
+  _DawnPainter(this.t);
+
+  final double t;
+
+  /// Where the sun is, in the mountain's space: it climbs from behind the
+  /// right shoulder.
+  Offset get _sun => Offset(_lerp(78, 58, _oC(_seg(t, .4, 2.2))), _lerp(30, -196, _oC(_seg(t, .4, 2.2))));
 
   @override
   void paint(Canvas canvas, Size size) {
-    final a = _seg(t, .78, .95) * (1 - _seg(t, 2.05, 2.45));
-    final program = _FilmAssets.wave;
-    if (a <= 0 || program == null) return;
-    final shader = program.fragmentShader()
-      ..setFloat(0, t)
-      ..setFloat(1, _tipX(t))
-      ..setFloat(2, _ioC(_seg(t, 1.75, 2.4)))
-      ..setFloat(3, a)
-      ..setFloat(4, scale)
-      ..setFloat(5, offset.dx)
-      ..setFloat(6, offset.dy);
-    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
+    final k = _zoom(t);
+    canvas.save();
+    canvas.translate(_cx, _cy);
+    canvas.scale(k);
+    canvas.translate(-_cx, -_cy);
+    _sky(canvas);
+    _mount(canvas);
+    canvas.restore();
+  }
+
+  /// The sky warms from the horizon up as the sun comes, then settles back a
+  /// little so the seal reads against it.
+  void _sky(Canvas canvas) {
+    final warm = _seg(t, .2, 1.6) * (1 - .45 * _seg(t, 2.8, 3.8));
+    if (warm <= 0) return;
+    canvas.drawRect(
+      const Rect.fromLTRB(-200, 0, 560, _hor),
+      Paint()
+        ..shader = ui.Gradient.linear(const Offset(0, 120), const Offset(0, _hor), [
+          OpeningColors.dawnHigh.withValues(alpha: 0),
+          OpeningColors.dawnHigh.withValues(alpha: .35 * warm),
+          OpeningColors.dawnLow.withValues(alpha: .55 * warm),
+        ], const [0, .6, 1]),
+    );
+  }
+
+  void _mount(Canvas canvas) {
+    final rise = _oC(_seg(t, .35, 1.7));
+    final g = _gather(t);
+    final fade = _seg(t, .3, .75) * (1 - _seg(t, 3.1, 3.45));
+    if (fade <= 0) return;
+    final day = _day(t);
+    final sun = _sun;
+    final glow = _seg(t, .4, 1.4) * (1 - .5 * _seg(t, 2.8, 3.6)) * (1 - g);
+
+    // The mountain's base: on the waterline, then gliding onto the seal's
+    // own mountain, lower left of its obelisk.
+    final base = Offset(_lerp(_cx, 158, g), _lerp(_hor, 352, g));
+    final s = _lerp(1, .21, g);
+
+    // Above the water, the mountain's world; drawn about its base.
+    canvas.save();
+    canvas.translate(base.dx, base.dy);
+    canvas.scale(s);
+    // Only what has risen above the water shows, until it lifts off.
+    canvas.clipRect(Rect.fromLTRB(-400, -800, 400, _lerp(0, 400, g)));
+
+    // The sun and its halo, behind the mountain.
+    if (glow > 0) {
+      canvas.drawCircle(
+        sun,
+        170,
+        Paint()
+          ..shader = ui.Gradient.radial(sun, 170, [
+            OpeningColors.flareCore.withValues(alpha: .55 * glow),
+            _gold(.28 * glow),
+            _gold(0),
+          ], const [0, .3, 1]),
+      );
+      _rays(canvas, sun, glow);
+      canvas.drawCircle(
+        sun,
+        19,
+        Paint()
+          ..shader = ui.Gradient.radial(sun, 19, [
+            OpeningColors.flareCore.withValues(alpha: glow),
+            _gold(glow),
+          ], const [.55, 1]),
+      );
+    }
+
+    canvas.translate(0, 170 * (1 - rise));
+    canvas.saveLayer(null, Paint()..color = AppColors.surface.withValues(alpha: fade));
+    _body(canvas, day, glow, 1);
+    canvas.restore();
+    canvas.restore();
+
+    // Its reflection, and the sun's road, on the lake.
+    final still = fade * (1 - g);
+    if (still <= 0) return;
+    canvas.save();
+    canvas.translate(_cx, _hor);
+    canvas.clipRect(const Rect.fromLTRB(-400, 0, 400, 400));
+    canvas.save();
+    canvas.translate(0, -170 * (1 - rise) * .6);
+    canvas.scale(1, -.62);
+    canvas.saveLayer(null, Paint()..color = AppColors.surface.withValues(alpha: .32 * still));
+    _body(canvas, day, glow, 0);
+    canvas.restore();
+    canvas.restore();
+    if (glow > 0 && sun.dy < -100) {
+      final road = glow * _seg(-sun.dy, 100, 170);
+      for (var i = 0; i < 16; i++) {
+        final y = 4.0 + i * i * .55 + i * 2;
+        final wob = math.sin(t * 5 + i * 1.7) * (3 + i * .6);
+        final half = (10 + i * 2.6) * (.6 + .4 * math.sin(t * 7 + i));
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(sun.dx * .8 + wob, y), width: half * 2, height: 1.1 + i * .1), const Radius.circular(2)),
+          Paint()..color = _gold(road * (.5 - i * .028)),
+        );
+      }
+    }
+    canvas.restore();
+
+    // Morning mist along the foot of the mountain.
+    final mist = _seg(t, .5, 1.2) * (1 - _seg(t, 2.4, 3.0));
+    if (mist > 0) {
+      for (final (y, sp, w, a) in const [(_hor - 8, 9.0, 300.0, .22), (_hor - 30, -6.0, 240.0, .14)]) {
+        final x = _cx + sp * t;
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.scale(1, .09);
+        canvas.drawCircle(
+          Offset.zero,
+          w / 2,
+          Paint()..shader = ui.Gradient.radial(Offset.zero, w / 2, [_cloud(a * mist), _cloud(0)]),
+        );
+        canvas.restore();
+      }
+    }
+  }
+
+  /// Soft rays fanning out from the sun, turning slowly.
+  void _rays(Canvas canvas, Offset sun, double glow) {
+    const n = 14;
+    final paint = Paint()..color = _gold(.045 * glow);
+    for (var i = 0; i < n; i++) {
+      final a = i / n * math.pi * 2 + t * .18;
+      final len = 150 + 40 * math.sin(i * 2.3);
+      final path = Path()
+        ..moveTo(sun.dx, sun.dy)
+        ..lineTo(sun.dx + math.cos(a - .045) * len, sun.dy + math.sin(a - .045) * len)
+        ..lineTo(sun.dx + math.cos(a + .045) * len, sun.dy + math.sin(a + .045) * len)
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  /// The mountain itself: night blue turning green with the day, its breach,
+  /// its ridges and, once the sun is up, a gold rim.
+  void _body(Canvas canvas, double day, double glow, double rim) {
+    canvas.drawPath(
+      _mountain,
+      Paint()
+        ..shader = ui.Gradient.linear(const Offset(0, -142), Offset.zero, [
+          Color.lerp(OpeningColors.mountainNightTop, OpeningColors.mountainDayTop, day)!,
+          Color.lerp(OpeningColors.mountainNightBase, OpeningColors.mountainDayBase, day)!,
+        ]),
+    );
+    canvas.drawPath(
+      _breach,
+      Paint()
+        ..shader = ui.Gradient.linear(const Offset(0, -142), const Offset(0, -52), [
+          Color.lerp(OpeningColors.mountainNightBase, OpeningColors.breachDay, day)!.withValues(alpha: .9),
+          Color.lerp(OpeningColors.mountainNightBase, OpeningColors.breachDay, day)!.withValues(alpha: 0),
+        ]),
+    );
+    final ridge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..strokeCap = StrokeCap.round
+      ..color = _cloud(.08 + .1 * day);
+    for (final (a, c, b) in _ridges) {
+      canvas.drawPath(Path()..moveTo(a.dx, a.dy)..quadraticBezierTo(c.dx, c.dy, b.dx, b.dy), ridge);
+    }
+    if (rim > 0 && glow > 0) {
+      canvas.drawPath(
+        _rimLight,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.2
+          ..strokeJoin = StrokeJoin.round
+          ..shader = ui.Gradient.linear(const Offset(-22, -142), const Offset(250, 0), [
+            OpeningColors.flareCore.withValues(alpha: .95 * glow),
+            _gold(.7 * glow),
+            _gold(0),
+          ], const [0, .3, 1]),
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_WavePainter old) => old.t != t || old.scale != scale || old.offset != offset;
+  bool shouldRepaint(_DawnPainter old) => old.t != t;
 }
 
 // ---------------------------------------------------------------------------
-// The foreground: the drop, the map, the spray, the rice and the palm.
-
-Color _cloud(double a) => OpeningColors.cloud.withValues(alpha: _cl(a));
+// The foreground: the drop, the sinarapan, the rice and the palm.
 
 class _FilmPainter extends CustomPainter {
-  _FilmPainter(this.t, this.map, this.edge);
+  _FilmPainter(this.t);
 
   final double t;
-  final ui.Image? map;
-  final ui.Image? edge;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -402,8 +603,7 @@ class _FilmPainter extends CustomPainter {
     canvas.scale(k);
     canvas.translate(-_cx, -_cy);
     _drop(canvas);
-    _map(canvas);
-    _splash(canvas);
+    _school(canvas);
     _Land(t).paint(canvas);
     canvas.restore();
   }
@@ -496,89 +696,44 @@ class _FilmPainter extends CustomPainter {
     canvas.restore();
   }
 
-  /// Spray thrown off the wave's crest.
-  void _splash(Canvas canvas) {
-    final strength = _seg(t, .78, .98) * (1 - _seg(t, 1.85, 2.3));
-    if (strength <= 0) return;
-    for (final s in _particles.spray) {
-      final a = t - s.b;
-      if (a < 0 || a > .7) continue;
-      canvas.drawCircle(
-        Offset(_tipX(s.b) - 8 + s.vx * a, _cy - 20 + s.dy + s.vy * a + 260 * a * a),
-        s.r,
-        Paint()..color = _cloud((1 - a / .7) * .8 * strength),
+  /// A school of sinarapan, the tiny fish Lake Buhi is known for, glinting
+  /// in the new light as it sweeps across the water and turns away.
+  void _school(Canvas canvas) {
+    final p = _seg(t, 1.0, 2.7);
+    if (p <= 0 || p >= 1) return;
+    final a = _seg(t, 1.0, 1.25) * (1 - _seg(t, 2.35, 2.7));
+    // The school's head: across the lake in a shallow arc.
+    final u = _ioC(p);
+    final head = Offset(_lerp(-20, 410, u), 548 - 34 * math.sin(math.pi * u));
+    final dir = math.atan2(-34 * math.pi * math.cos(math.pi * u), 430);
+    final cd = math.cos(dir), sd = math.sin(dir);
+    for (final f in _particles.school) {
+      final wig = math.sin(t * 9 + f.ph) * 3;
+      final lx = f.dx + math.sin(t * 3.1 + f.ph) * 4, ly = f.dy + wig;
+      final pos = head + Offset(lx * cd - ly * sd, lx * sd + ly * cd);
+      // Each fish flashes as it turns its side to the sun.
+      final flash = .5 + .5 * math.sin(t * 14 + f.ph * 3);
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(dir + math.cos(t * 9 + f.ph) * .25);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: f.len, height: f.len * .34),
+        Paint()..color = Color.lerp(OpeningColors.fishBody, OpeningColors.grainShine, flash)!.withValues(alpha: a * (.75 + .25 * flash)),
       );
-    }
-  }
-
-  /// The map of Iriga, washed into view behind the wave's head, then gliding
-  /// into its place on the seal.
-  void _map(Canvas canvas) {
-    final image = map;
-    final tx = _tipX(t);
-    if (image == null || tx < 60) return;
-    final mq = _ioC(_seg(t, 2.85, 3.45)), alpha = 1 - _seg(t, 3.2, 3.55);
-    if (alpha <= 0) return;
-    final s = _lerp(1.04, 1, _oC(_seg(t, 1.4, 2.3))) * _lerp(1, .345, mq);
-
-    canvas.save();
-    if (tx < 520) {
-      final clip = Path()..moveTo(-10, 120);
-      for (var y = 120.0; y <= 520; y += 8) {
-        clip.lineTo(tx - 60 + 10 * math.sin(y / 17 + t * 8) + 5 * math.sin(y / 7 - t * 11), y);
+      if (flash > .75) {
+        canvas.drawCircle(Offset.zero, 4, Paint()..color = _gold(a * (flash - .75) * 2.4));
       }
-      clip
-        ..lineTo(-10, 520)
-        ..close();
-      canvas.clipPath(clip);
+      canvas.restore();
     }
-    canvas.translate(_cx - 4.6 * mq, _cy - 10 * mq);
-    canvas.scale(s);
-    const box = Rect.fromLTWH(-115, -150, 230, 300);
-    final src = Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
-
-    // The land, tinted blue while it is wet, with a band of light passing
-    // down it as it dries: both only on the land itself.
-    canvas.saveLayer(box, Paint()..color = AppColors.surface.withValues(alpha: alpha));
-    canvas.drawImageRect(image, src, box, Paint()..filterQuality = FilterQuality.medium);
-    canvas.drawRect(box, Paint()
-      ..blendMode = BlendMode.srcATop
-      ..color = OpeningColors.blue.withValues(alpha: .5 * (1 - _seg(t, 1.2, 2.3))));
-    final sy = _lerp(-80, 380, _seg(t, 1.25, 2.5)) - 150;
-    canvas.drawRect(
-      Rect.fromLTWH(-115, sy - 50, 230, 80),
-      Paint()
-        ..blendMode = BlendMode.srcATop
-        ..shader = ui.Gradient.linear(
-          Offset(0, sy - 50),
-          Offset(0, sy + 30),
-          [_cloud(0), AppColors.surface.withValues(alpha: .6), _cloud(0)],
-          const [0, .75, 1],
-        ),
-    );
-    canvas.restore();
-
-    final edgeImage = edge;
-    final edgeAlpha = alpha * _seg(t, 1.2, 1.9) * _lerp(.85, .4, _seg(t, 2.0, 2.6));
-    if (edgeImage != null && edgeAlpha > 0) {
-      canvas.drawImageRect(
-        edgeImage,
-        Rect.fromLTWH(0, 0, edgeImage.width.toDouble(), edgeImage.height.toDouble()),
-        box,
-        Paint()
-          ..filterQuality = FilterQuality.medium
-          ..color = AppColors.surface.withValues(alpha: _cl(edgeAlpha)),
-      );
-    }
-    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_FilmPainter old) => old.t != t || old.map != map || old.edge != edge;
+  bool shouldRepaint(_FilmPainter old) => old.t != t;
 }
 
 // ---------------------------------------------------------------------------
-// Rice and palm, drawn in code so they grow, unfold and bend.
+// Rice for the Tinagba harvest and a coconut palm, drawn in code so they
+// grow, unfold and bend.
 
 typedef _P = Offset;
 
@@ -606,22 +761,24 @@ class _Land {
 
   void paint(Canvas canvas) {
     if (t < 1.85) return;
-    final mq = _ioC(_seg(t, 2.85, 3.5)), fade = 1 - _seg(t, 3.15, 3.5);
+    final mq = _gather(t), fade = 1 - _seg(t, 3.15, 3.5);
     if (fade <= 0) return;
     final push = 20 * math.exp(-math.max(0, t - 2.05) * 2.4) * _seg(t, 1.85, 2.05);
     final breeze = math.sin(t * 2.1) * 4 * _seg(t, 2.1, 2.6);
 
     canvas.save();
-    canvas.translate(_lerp(24, 101, mq), _lerp(690, 365, mq));
+    // Into the seal's green field, below its mountain.
+    canvas.translate(_lerp(24, 150, mq), _lerp(690, 374, mq));
     canvas.rotate(_lerp(0, .12, mq));
-    canvas.scale(_lerp(1, .48, mq));
+    canvas.scale(_lerp(1, .2, mq));
     _bend = push + breeze;
     _withAlpha(canvas, _seg(t, 1.85, 1.95) * fade, _rice);
     canvas.restore();
 
-    final sc = _lerp(1, .72, mq);
+    // Onto the seal's own coconut palms, right of its obelisk.
+    final sc = _lerp(1, .2, mq);
     canvas.save();
-    canvas.translate(_lerp(350, 275, mq), _lerp(700, 411, mq));
+    canvas.translate(_lerp(350, 214, mq), _lerp(700, 378, mq));
     canvas.rotate(_lerp(-.18, 0, _oC(_seg(t, 1.95, 2.6))));
     canvas.scale(sc);
     _bend = -(push * .7 + breeze * 1.3);

@@ -15,9 +15,9 @@ import 'opening_film.dart';
 /// once per phone, and never again after the first launch), and straight to
 /// [AuthGate] when someone is.
 ///
-/// It plays the [OpeningFilm] (owner, 2026-12-01: the "Iriga Opening
-/// Animation"), five seconds from a drop of Iriga's sea to the seal, the name
-/// and the tagline, then holds the last frame for a moment. A tap anywhere
+/// It plays the [OpeningFilm] ("Sumagang", 2026-12-04), five seconds from a
+/// sunrise over Lake Buhi and Mount Iriga to the seal, the name and the
+/// city's motto, then holds the last frame for a moment. A tap anywhere
 /// skips to that last frame. Under reduce motion the last frame shows at once,
 /// briefly. The Android launch window is the same navy, so the hand-off from
 /// the system to this screen does not jump.
