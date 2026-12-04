@@ -1,4 +1,5 @@
-// How the onboarding presents itself: the owner's design (2026-10-12),
+// How the onboarding presents itself: the owner's design (2026-12-04, "the
+// app in hand": a piece of the app floating in 3D over each page's copy),
 // motion preferences, screen sizes, semantics, and whether the words are true.
 //
 // `onboarding_flow_test.dart` covers where the controls lead and what gets
@@ -22,6 +23,7 @@ import 'package:iriga_mobile/screens/onboarding/onboarding_page_data.dart';
 import 'package:iriga_mobile/screens/onboarding/onboarding_screen.dart';
 import 'package:iriga_mobile/theme/app_colors.dart';
 import 'package:iriga_mobile/utils/ambient_motion.dart';
+import 'package:iriga_mobile/theme/app_status.dart';
 import 'package:iriga_mobile/utils/iriga_seal.dart';
 
 /// Pumps onboarding on its own, at a chosen viewport / text scale / motion
@@ -58,10 +60,10 @@ Future<void> _pump(
   if (settle) await tester.pumpAndSettle();
 }
 
-/// A horizontal drag across the photograph, in steps.
+/// A horizontal drag across the picture, in steps.
 Future<void> _swipe(WidgetTester tester, {double by = -200, double dy = 0}) async {
-  final photo = tester.getTopLeft(find.byKey(const Key('onboarding_photo')));
-  final gesture = await tester.startGesture(Offset(photo.dx + 195, photo.dy + 200));
+  final stage = tester.getCenter(find.byKey(const Key('onboarding_stage')));
+  final gesture = await tester.startGesture(stage);
   const steps = 6;
   for (var i = 0; i < steps; i++) {
     await gesture.moveBy(Offset(by / steps, dy / steps));
@@ -81,13 +83,28 @@ int _showing(WidgetTester tester) {
   return shown.single;
 }
 
-/// How opaque page [i]'s photograph is meant to be.
-double _photoOpacity(WidgetTester tester, int i) =>
-    tester.widget<AnimatedOpacity>(find.byKey(Key('onboarding_background_$i'))).opacity;
+/// How opaque page [i]'s picture is meant to be.
+double _pictureOpacity(WidgetTester tester, int i) =>
+    tester.widget<AnimatedOpacity>(find.byKey(Key('onboarding_picture_$i'))).opacity;
 
-/// Every string the tree is currently rendering.
-List<String> _visibleText(WidgetTester tester) => tester
-    .widgetList<Text>(find.byType(Text))
+/// The text inside the picture.
+Finder get _inPicture => find.descendant(of: find.byKey(const Key('onboarding_stage')), matching: find.byType(Text));
+
+/// Every string the tree is currently rendering outside the picture: the
+/// page's own words.
+List<String> _visibleText(WidgetTester tester) {
+  final pictured = tester.widgetList<Text>(_inPicture).toSet();
+  return tester
+      .widgetList<Text>(find.byType(Text))
+      .where((t) => !pictured.contains(t))
+      .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+      .where((s) => s.isNotEmpty)
+      .toList();
+}
+
+/// Every string the picture is rendering.
+List<String> _pictureText(WidgetTester tester) => tester
+    .widgetList<Text>(_inPicture)
     .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
     .where((s) => s.isNotEmpty)
     .toList();
@@ -97,7 +114,7 @@ void main() {
   // Turning the page
   // ---------------------------------------------------------------------
 
-  testWidgets('a swipe across the photograph turns the page, both ways', (tester) async {
+  testWidgets('a swipe across the picture turns the page, both ways', (tester) async {
     await _pump(tester);
     expect(_showing(tester), 0);
 
@@ -130,7 +147,7 @@ void main() {
     expect(_showing(tester), 0);
   });
 
-  testWidgets('each page has its own photograph, and only the current one shows', (tester) async {
+  testWidgets('each page has its own picture, and only the current one shows', (tester) async {
     await _pump(tester);
     for (var page = 0; page < onboardingScenes.length; page++) {
       if (page > 0) {
@@ -138,7 +155,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       for (var i = 0; i < onboardingScenes.length; i++) {
-        expect(_photoOpacity(tester, i), i == page ? 1 : 0, reason: 'on page ${page + 1}, photograph ${i + 1}');
+        expect(_pictureOpacity(tester, i), i == page ? 1 : 0, reason: 'on page ${page + 1}, picture ${i + 1}');
       }
     }
   });
@@ -147,44 +164,28 @@ void main() {
   // Motion
   // ---------------------------------------------------------------------
 
-  testWidgets('the photograph zooms slowly while motion is allowed, and is still otherwise', (tester) async {
-    double zoom() {
-      final transform = tester.widget<Transform>(
-        find.descendant(of: find.byKey(const Key('onboarding_background_0')), matching: find.byType(Transform)).first,
-      );
-      return transform.transform.getMaxScaleOnAxis();
-    }
+  testWidgets('the ID card turns slowly while motion is allowed, and is still otherwise', (tester) async {
+    Matrix4 card() => tester
+        .widget<Transform>(find.byKey(const Key('onboarding_id_card')))
+        .transform;
 
     // Off (as for the rest of the suite): at rest.
     await _pump(tester);
-    expect(zoom(), 1);
-    await tester.pump(const Duration(seconds: 5));
-    expect(zoom(), 1);
-
-    // On: after a few seconds the photograph has moved in. A fresh screen,
-    // since motion is decided as it opens.
-    await tester.pumpWidget(const SizedBox());
-    AmbientMotion.enabled = true;
-    addTearDown(() => AmbientMotion.enabled = false);
-    await _pump(tester, settle: false);
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(zoom(), greaterThan(1.005));
-    // Replaced, so its endless ticker stops before the test ends.
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets("the shield's pulsing ring takes no room: page three's rows stay one height", (tester) async {
-    AmbientMotion.enabled = true;
-    addTearDown(() => AmbientMotion.enabled = false);
-    await _pump(tester, settle: false);
-    await tester.tap(find.bySemanticsLabel('Go to page 3 of 3'));
-    // Mid-pulse.
+    final rest = card();
     await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(milliseconds: 500));
-    double rowHeight(String label) =>
-        tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(Container)).first).height;
-    expect(rowHeight('Emergency Help'), rowHeight('Official Balita'));
+    expect(card(), rest);
+
+    // On: a few seconds later the card has turned. A fresh screen, since
+    // motion is decided as it opens.
+    await tester.pumpWidget(const SizedBox());
+    AmbientMotion.enabled = true;
+    addTearDown(() => AmbientMotion.enabled = false);
+    await _pump(tester, settle: false);
+    await tester.pump(const Duration(seconds: 2));
+    final a = card();
+    await tester.pump(const Duration(seconds: 1));
+    expect(card(), isNot(a));
+    // Replaced, so its endless ticker stops before the test ends.
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -198,9 +199,7 @@ void main() {
     // movement, not hierarchy or information.
     expect(_showing(tester), 0);
     expect(find.text(onboardingScenes[0].subtext), findsOneWidget);
-    for (final f in onboardingScenes[0].features) {
-      expect(find.text(f.label), findsOneWidget);
-    }
+    expect(find.byKey(const Key('onboarding_id_card')), findsOneWidget);
   });
 
   testWidgets('reduced motion: Next still advances, without waiting out an animation', (tester) async {
@@ -293,19 +292,16 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('only the page showing is announced, and its photograph is described once', (tester) async {
+  testWidgets('only the page showing is announced, and its picture is described once', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester);
 
     expect(find.bySemanticsLabel(onboardingScenes[0].semanticDescription), findsOneWidget);
     expect(find.bySemanticsLabel(onboardingScenes[1].semanticDescription), findsNothing);
     // The other pages' copy is laid out but not announced.
-    expect(find.bySemanticsLabel(RegExp('Mag-request')), findsNothing);
-
-    // Each capability appears exactly once as text.
-    for (final f in onboardingScenes[0].features) {
-      expect(find.text(f.label), findsOneWidget, reason: '"${f.label}" is rendered more than once');
-    }
+    expect(find.bySemanticsLabel(RegExp('nasaan na')), findsNothing);
+    // The picture is described, not read out piece by piece.
+    expect(find.bySemanticsLabel(RegExp('JUAN')), findsNothing);
 
     handle.dispose();
   });
@@ -324,14 +320,6 @@ void main() {
     }
   });
 
-  testWidgets('page one shows its capabilities as tiles, pages two and three as rows', (tester) async {
-    await _pump(tester);
-    final tile = tester.getSize(find.ancestor(of: find.text('Resident Profile'), matching: find.byType(Container)).first);
-    final row = tester.getSize(find.ancestor(of: find.text('Track Status'), matching: find.byType(Container)).first);
-    expect(tile.width, lessThan(row.width / 2), reason: 'page one has three tiles across');
-    expect(row.width, greaterThan(300), reason: 'pages two and three have full-width rows');
-  });
-
   // ---------------------------------------------------------------------
   // Copy accuracy
   // ---------------------------------------------------------------------
@@ -340,13 +328,26 @@ void main() {
     await _pump(tester);
 
     final seen = <String>[];
+    final pictured = <String>[];
     for (var i = 0; i < onboardingScenes.length; i++) {
       if (i > 0) await _swipe(tester);
       final scene = onboardingScenes[i];
       expect(find.text(scene.headline).hitTestable(), findsOneWidget);
       expect(find.text(scene.subtext).hitTestable(), findsOneWidget);
       seen.addAll(_visibleText(tester));
+      pictured.addAll(_pictureText(tester));
     }
+
+    // The pictures show sample requests, and every status on them is a
+    // canonical one: an Approved clearance there is a status the app really
+    // shows, not a promise in the copy.
+    final canonical = AppStatus.values.map((s) => s.label).toSet();
+    final statuses = pictured.where((t) => canonical.contains(t)).toSet();
+    expect(statuses, isNotEmpty, reason: 'page two should show its requests\' statuses');
+    for (final invented in ['Done', 'Ready', 'Pending', 'In Progress', 'Waiting Requirements']) {
+      expect(pictured, isNot(contains(invented)), reason: 'the picture shows "$invented", which is not a canonical status');
+    }
+    expect(pictured.join(' '), contains('sample'), reason: 'the pictures\' names and numbers are samples, and say so');
 
     final all = seen.join(' | ');
 
@@ -377,7 +378,6 @@ void main() {
         expect(line.length, lessThanOrEqualTo(30), reason: '${scene.id}: "$line" is too long for a hero line');
       }
       expect(scene.subtext.length, lessThanOrEqualTo(130), reason: '${scene.id}: the supporting line is a paragraph');
-      expect(scene.features, hasLength(3), reason: '${scene.id}: the design has three capabilities per page');
     }
   });
 
@@ -387,12 +387,12 @@ void main() {
 
   testWidgets('every asset onboarding references is declared and loadable', (tester) async {
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    for (final scene in onboardingScenes) {
-      expect(pubspec, contains(scene.backgroundAsset), reason: '${scene.backgroundAsset} is used by onboarding but not declared in pubspec.yaml');
-    }
     expect(pubspec, contains(irigaSealAsset));
+    // The photo plates of the 2026-10-12 design are retired: the pictures are
+    // drawn, so they cannot drift from the app they show.
+    expect(pubspec, isNot(contains('assets/images/welcome/')));
 
-    for (final asset in [...onboardingScenes.map((s) => s.backgroundAsset), irigaSealAsset]) {
+    for (final asset in [irigaSealAsset]) {
       final bytes = await rootBundle.load(asset);
       expect(bytes.lengthInBytes, greaterThan(0), reason: '$asset is declared but empty or missing');
     }
@@ -422,13 +422,13 @@ void main() {
   testWidgets('the retired hall photo is not used here', (tester) async {
     // rectangle_cityhall.jpg once showed a different LGU's hall, with that
     // LGU's seal on its facade, not the Iriga City, Camarines Sur this app
-    // serves. The welcome pages keep their own plates.
+    // serves. The welcome pages draw their pictures.
     await _pump(tester);
     final images = tester.widgetList<Image>(find.byType(Image)).map((i) {
       final provider = i.image;
       final asset = provider is ResizeImage ? provider.imageProvider : provider;
       return asset is AssetImage ? asset.assetName : '';
     });
-    expect(images, isNot(contains(onboardingExcludedAsset)));
+    expect(images, isNot(contains('assets/images/rectangle_cityhall.jpg')));
   });
 }

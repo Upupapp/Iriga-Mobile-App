@@ -144,16 +144,6 @@ flutter:
     # build under `flutter test`) rather than left broken, since the office
     # logo fallback added below depends on iriga-seal.png actually
     # resolving.
-    # Onboarding background plates, built by tool/onboarding_art/generate.py
-    # from the app's own tab banners.
-    #
-    # Listed one by one rather than as a `welcome/` directory, which Flutter
-    # would accept: `reachability_test.dart` checks that every declared asset
-    # is a real file on disk, and a directory entry fails that check. Naming
-    # each plate keeps the gate strict in both directions.
-    - assets/images/welcome/page_1_bg.jpg
-    - assets/images/welcome/page_2_bg.jpg
-    - assets/images/welcome/page_3_bg.jpg
     - assets/images/Logo/iriga-seal.png
     - assets/images/rectangle_cityhall.jpg
     - assets/images/iriga_town_hall.jpg

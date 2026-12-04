@@ -15,13 +15,13 @@ import 'opening_film.dart';
 /// once per phone, and never again after the first launch), and straight to
 /// [AuthGate] when someone is.
 ///
-/// It plays the [OpeningFilm] ("Tinagba", 2026-12-04), five seconds of a
-/// paper-cut pop-up of Iriga's harvest morning ending on the seal, the name
-/// and the city's motto, then holds the last frame for a moment. A tap anywhere
-/// skips to that last frame. Under reduce motion the last frame shows at once,
-/// briefly. The film opens on the Android launch window's navy, so the
-/// hand-off from the system to this screen does not jump; once its light
-/// morning sky is in, the status bar's icons turn dark.
+/// It plays the [OpeningFilm] ("Iriga, extruded", the owner's pick of
+/// 2026-12-04): five seconds in which the city's map rises as a 3D model, its
+/// barangays lit and joined to the centre, before it sinks away and the seal
+/// turns to face us over the name and the city's motto. It then holds the last
+/// frame for a moment. A tap anywhere skips to that last frame. Under reduce
+/// motion the last frame shows at once, briefly. The film is navy throughout,
+/// from the Android launch window's navy on, so the status bar stays light.
 ///
 /// One [AnimationController] carries the whole film, its hold included, and
 /// the film reads its time from it. A raw `Timer` for the hold would not be
@@ -114,14 +114,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     // pushReplacement (never push): the next screen becomes the new *root*
     // route. See AuthGate's doc comment in main.dart for why that matters.
     //
-    // Into the welcome pages the seal stays on screen and flies into the
-    // header's (the shared hero tag), so that hand-off is slower — long
-    // enough to see it travel.
+    // The welcome pages open on this film's own last frame and play the
+    // hand-off themselves (the seal lands on the Digital ID card), so the
+    // fade into them is short: there is nothing to see change.
     final reduce = MediaQuery.disableAnimationsOf(context);
     Navigator.of(context).pushReplacement(
       signedIn
           ? fadePageRoute(const AuthGate())
-          : fadePageRoute(const OnboardingScreen(), duration: Duration(milliseconds: reduce ? 200 : 800)),
+          : fadePageRoute(const OnboardingScreen(fromOpening: true), duration: Duration(milliseconds: reduce ? 200 : 150)),
     );
   }
 
@@ -138,7 +138,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, _) => AnnotatedRegion<SystemUiOverlayStyle>(
-              value: _time < OpeningFilm.lightFrom ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+              value: SystemUiOverlayStyle.light,
               child: OpeningFilm(time: _time),
             ),
           ),
