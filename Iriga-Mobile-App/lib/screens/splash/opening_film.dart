@@ -1,75 +1,59 @@
-import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../../theme/opening_colors.dart';
 import '../../widgets/seal_badge.dart';
 
 /// The opening film, played by [SplashScreen] before the welcome pages:
-/// "Sumagang", a sunrise over Lake Buhi (2026-12-04).
+/// "Tinagba", a paper-cut pop-up of Iriga's harvest morning (2026-12-04).
 ///
-/// Iriga's motto, on its seal, is *I-raga sa Sumagang*: "there is land at
-/// Sumagang". Sumagang is the old name of Mount Iriga (Mount Asog) and means
-/// "sunrise"; the city's name is said to come from the same words, from the
-/// flooded Bua settlement that moved to the high ground at the mountain's
-/// foot. The film tells that in one continuous shot, drawn for a 360 x 760
-/// phone and scaled to cover any screen:
+/// Tinagba is Iriga's first-harvest thanksgiving, held every 11 February,
+/// when decorated carabao carts carry the harvest through the city. The film
+/// is a pop-up book of that morning, every piece cut from flat paper with a
+/// soft shadow under it, drawn for a 360 x 760 phone and scaled to cover any
+/// screen:
 ///
-/// * 0 - 0.8 s: before dawn, a drop falls into Lake Buhi.
-/// * 0.4 - 1.9 s: the sun rises, and Mount Iriga rises out of the water in
-///   front of it, its breached crater lit gold along the rim, its reflection
-///   and the sun's road laid on the lake.
-/// * 1.0 - 2.7 s: a school of sinarapan, Lake Buhi's tiny fish, glints across
-///   the water.
-/// * 1.85 - 2.8 s: rice for the Tinagba harvest and a coconut palm grow in the
-///   foreground, as the mountain turns green in the daylight.
-/// * 2.85 - 4.0 s: mountain, rice and palm glide into their places on the
-///   seal (which carries all three) as a ripple opens it.
-/// * 4.0 - 5.0 s: the seal lifts, a gold flare draws the motto's rules, and
-///   the name and the motto rise.
+/// * 0 - 0.8 s: a gold sun appears on the launch screen's navy and opens the
+///   morning sky out from itself.
+/// * 0.35 - 1.6 s: the page pops up, back to front: the far ridge, Mount
+///   Iriga with its breached crater, the near hills, Lake Buhi, three rice
+///   terraces from young green to ripe gold, the foreground rice.
+/// * 1.2 - 3.3 s: sinarapan, Lake Buhi's tiny fish, leap from the water;
+///   festival bunting drops in across the sky and swings.
+/// * 1.45 - 3.0 s: a carabao pulls a Tinagba cart, piled with the harvest
+///   under an arch of flags, across the terraces.
+/// * 2.95 - 3.9 s: the morning softens behind a paper veil, a rosette spins
+///   open, the seal flips onto it, and confetti bursts.
+/// * 4.15 - 5.0 s: the name and the city's motto rise.
 ///
-/// The lake is a fragment shader (shaders/opening_sea.frag); where shaders
-/// cannot load it is a still gradient. Everything else is painted here. The
-/// seal is a widget, the welcome pages' [SealBadge], so it can fly into their
-/// header when the film hands over.
-class OpeningFilm extends StatefulWidget {
+/// Everything is painted here except the seal, which is the welcome pages'
+/// [SealBadge], so it can fly into their header when the film hands over.
+class OpeningFilm extends StatelessWidget {
   const OpeningFilm({super.key, required this.time});
 
-  /// Seconds into the film. Past [end] only the lake keeps moving.
+  /// Seconds into the film. Past [end] the bunting, clouds and sun keep
+  /// moving gently.
   final double time;
 
   /// The film's length: the name and motto are fully in.
   static const end = 5.0;
 
+  /// From here the light morning sky is behind the status bar.
+  static const lightFrom = .6;
+
   /// The name, and the city's motto from its seal.
   static const title = 'LUNGSOD NG IRIGA';
   static const tagline = 'I-RAGA SA SUMAGANG';
 
-  /// Starts loading the lake's shader, so the first frames have it.
-  static Future<void> preload() => _FilmAssets.load();
-
-  @override
-  State<OpeningFilm> createState() => _OpeningFilmState();
-}
-
-class _OpeningFilmState extends State<OpeningFilm> {
-  @override
-  void initState() {
-    super.initState();
-    if (!_FilmAssets.ready) {
-      unawaited(_FilmAssets.load().then((_) {
-        if (mounted) setState(() {});
-      }));
-    }
-  }
+  /// Nothing to load: every piece is drawn in code. Kept so the splash can
+  /// ask, should the film ever take artwork again.
+  static Future<void> preload() async {}
 
   @override
   Widget build(BuildContext context) {
-    final t = widget.time;
+    final t = time;
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
@@ -83,107 +67,111 @@ class _OpeningFilmState extends State<OpeningFilm> {
           child: FittedBox(fit: BoxFit.fill, child: SizedBox(width: _w, height: _h, child: child)),
         );
 
-        final seal = _SealGeom.at(t);
-        final k = _zoom(t);
-        final sealCy = _cy + k * (seal.y - _cy);
-        final sealR = seal.r * k;
-
+        final flip = _oC(_seg(t, 3.25, 3.8));
+        final float = math.sin((t - 3.8) * 2.2) * 2.5 * _seg(t, 3.8, 4.3);
         final tp = _oC(_seg(t, 4.15, 4.7));
         final gp = _oC(_seg(t, 4.3, 4.85));
 
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            CustomPaint(painter: _LakePainter(t, scale, offset)),
-            design(CustomPaint(painter: _DawnPainter(t))),
-            design(CustomPaint(painter: _FilmPainter(t))),
-            design(
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned(
-                    left: _cx - sealR,
-                    top: sealCy - sealR,
-                    width: sealR * 2,
-                    height: sealR * 2,
-                    child: Opacity(
-                      opacity: seal.a,
-                      alwaysIncludeSemantics: true,
-                      child: ClipPath(
-                        clipper: _RippleClipper(seal.rr, t),
-                        child: Hero(
-                          tag: irigaSealHeroTag,
-                          flightShuttleBuilder: sealFlightShuttle,
-                          child: SealBadge(shadow: seal.rr, semanticLabel: 'Official seal of the City of Iriga'),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            design(CustomPaint(painter: _LightPainter(t))),
-            design(
-              Stack(
-                children: [
-                  Positioned(
-                    left: 15,
-                    width: _w - 30,
-                    top: 432 + 14 * (1 - tp),
-                    child: Opacity(
-                      opacity: tp,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          OpeningFilm.title,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.openingTitle.copyWith(
-                            shadows: [Shadow(color: OpeningColors.textShade.withValues(alpha: 0.85), blurRadius: 14, offset: const Offset(0, 2))],
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              design(CustomPaint(painter: _ScenePainter(t))),
+              design(CustomPaint(painter: _RosettePainter(t))),
+              design(
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: _sealC.dx - _sealR,
+                      top: _sealC.dy - _sealR + float,
+                      width: _sealR * 2,
+                      height: _sealR * 2,
+                      child: Opacity(
+                        opacity: _seg(t, 3.25, 3.32),
+                        alwaysIncludeSemantics: true,
+                        child: Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.identity()
+                            ..setEntry(3, 2, .0016)
+                            ..rotateY((1 - flip) * math.pi / 2),
+                          child: Hero(
+                            tag: irigaSealHeroTag,
+                            flightShuttleBuilder: sealFlightShuttle,
+                            child: SealBadge(shadow: .6 * flip, semanticLabel: 'Official seal of the City of Iriga'),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    width: _w,
-                    top: 474 + 12 * (1 - gp),
-                    child: Opacity(
-                      opacity: gp,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _Rule(grow: gp, from: Alignment.centerRight),
-                          const SizedBox(width: 10),
-                          // Shrinks rather than overflows at a large text size.
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                OpeningFilm.tagline,
-                                style: AppTypography.openingTagline.copyWith(
-                                  shadows: [Shadow(color: OpeningColors.textShade.withValues(alpha: 0.95), blurRadius: 10, offset: const Offset(0, 1))],
+                  ],
+                ),
+              ),
+              design(CustomPaint(painter: _ConfettiPainter(t))),
+              design(
+                Stack(
+                  children: [
+                    Positioned(
+                      left: 15,
+                      width: _w - 30,
+                      top: 436 + 14 * (1 - tp),
+                      child: Opacity(
+                        opacity: tp,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            OpeningFilm.title,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.openingTitle.copyWith(
+                              color: OpeningColors.ink,
+                              shadows: [Shadow(color: OpeningColors.paper.withValues(alpha: .9), blurRadius: 10)],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      width: _w,
+                      top: 478 + 12 * (1 - gp),
+                      child: Opacity(
+                        opacity: gp,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _Rule(grow: gp, from: Alignment.centerRight),
+                            const SizedBox(width: 10),
+                            // Shrinks rather than overflows at a large text size.
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  OpeningFilm.tagline,
+                                  style: AppTypography.openingTagline.copyWith(
+                                    color: OpeningColors.mottoInk,
+                                    fontWeight: FontWeight.w700,
+                                    shadows: [Shadow(color: OpeningColors.paper.withValues(alpha: .9), blurRadius: 8)],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          _Rule(grow: gp, from: Alignment.centerLeft),
-                        ],
+                            const SizedBox(width: 10),
+                            _Rule(grow: gp, from: Alignment.centerLeft),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 }
 
-/// One of the gold rules either side of the motto, drawn out from the text.
+/// One of the rules either side of the motto, drawn out from the text.
 class _Rule extends StatelessWidget {
   const _Rule({required this.grow, required this.from});
 
@@ -194,847 +182,726 @@ class _Rule extends StatelessWidget {
   Widget build(BuildContext context) => Transform.scale(
     scaleX: grow,
     alignment: from,
-    child: Container(width: 26, height: 1.5, color: OpeningColors.gold),
+    child: Container(width: 26, height: 1.5, color: OpeningColors.mottoInk),
   );
 }
 
 // ---------------------------------------------------------------------------
-// The film's clock: timings and easings.
+// The film's clock and stage.
 
 const _w = 360.0, _h = 760.0;
-const _hor = 440.0, _imp = 488.0, _cx = 180.0, _cy = 330.0;
+
+/// Where the sun stands, and where the rosette and seal open.
+const _sunC = Offset(256, 212);
+const _sealC = Offset(180, 292);
+const _sealR = 100.0;
+
+/// The tops of the layers, back to front.
+const _lakeTop = 480.0, _terrace1 = 528.0, _terrace2 = 574.0, _terrace3 = 630.0, _near = 702.0;
 
 double _cl(double x) => x.clamp(0.0, 1.0);
 double _seg(double t, double a, double b) => _cl((t - a) / (b - a));
 double _lerp(double a, double b, double p) => a + (b - a) * p;
 double _oC(double p) => 1 - math.pow(1 - p, 3).toDouble();
-double _oQ(double p) => 1 - math.pow(1 - p, 5).toDouble();
 double _ioC(double p) => p < .5 ? 4 * p * p * p : 1 - math.pow(-2 * p + 2, 3) / 2;
-double _iQ(double p) => p * p;
 
-/// The swell the rising mountain pushes across the lake, left to right.
-double _swellX(double t) => _lerp(-30, 470, _ioC(_seg(t, .7, 2.0)));
-
-/// The whole scene breathes in, very slightly, and back by 4.2 s.
-double _zoom(double t) => 1 + .045 * math.sin(math.pi * _seg(t, 0, 4.2));
-
-/// How far day has come: the mountain's night blue turns to green.
-double _day(double t) => _seg(t, .9, 2.4);
-
-/// How far mountain, rice and palm have glided into the seal.
-double _gather(double t) => _ioC(_seg(t, 2.85, 3.45));
-
-/// The seal's centre height, radius, how far its ripple has opened, and
-/// opacity, at [t].
-class _SealGeom {
-  const _SealGeom(this.y, this.r, this.rr, this.a);
-
-  factory _SealGeom.at(double t) {
-    final u = _ioC(_seg(t, 4.0, 4.6));
-    final s = .92 + .08 * _oQ(_seg(t, 3.0, 3.9));
-    return _SealGeom(_cy - 40 * u, 115 * s, _oC(_seg(t, 3.0, 3.65)), _seg(t, 3.0, 3.1));
-  }
-
-  final double y, r, rr, a;
+/// Out with a little overshoot: a pop-up piece springing upright.
+double _oB(double p) {
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * math.pow(p - 1, 3) + c1 * math.pow(p - 1, 2);
 }
 
-/// Seeded randomness, so the drop's crown and the school of fish fall the
-/// same way every time.
+/// How far a layer that starts popping at [start] has sprung up.
+double _pop(double t, double start) => _oB(_seg(t, start, start + .55));
+
+Color _a(Color c, double alpha) => c.withValues(alpha: _cl(alpha) * c.a);
+
+/// Draws one piece of paper: a soft shadow under it, the paper, and a faint
+/// light along its cut edge.
+void _paper(Canvas canvas, Path path, Color color, {double lift = 1}) {
+  canvas.drawPath(
+    path.shift(Offset(0, 3 * lift)),
+    Paint()
+      ..color = OpeningColors.paperShadow.withValues(alpha: .2)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * lift),
+  );
+  canvas.drawPath(path, Paint()..color = color);
+  canvas.drawPath(
+    path,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .8
+      ..color = Colors.white.withValues(alpha: .22),
+  );
+}
+
+/// A strip of paper whose top edge waves, running off both sides and down.
+Path _strip(double top, double amp, double wave, double phase, {double bottom = _h + 60}) {
+  final path = Path()
+    ..moveTo(-40, bottom)
+    ..lineTo(-40, top + amp * math.sin(-40 / wave + phase));
+  for (var x = -40.0; x <= _w + 40; x += 6) {
+    path.lineTo(x, top + amp * math.sin(x / wave + phase));
+  }
+  return path
+    ..lineTo(_w + 40, bottom)
+    ..close();
+}
+
+/// Seeded randomness, so the confetti falls the same way every time.
 class _Rnd {
-  int _seed = 7;
+  int _seed = 11;
   double next() {
     _seed = _seed * 16807 % 2147483647;
     return _seed / 2147483647;
   }
 }
 
-class _Crown {
-  const _Crown(this.vx, this.vy, this.r);
-  final double vx, vy, r;
-}
-
-/// One sinarapan: where it swims in the school, its own wiggle, its size.
-class _Fish {
-  const _Fish(this.dx, this.dy, this.ph, this.len);
-  final double dx, dy, ph, len;
-}
-
-final ({List<_Crown> crown, List<_Fish> school}) _particles = () {
-  final rnd = _Rnd();
-  final crown = <_Crown>[];
-  for (var i = 0; i < 9; i++) {
-    final vx = (-1 + 2 * i / 8) * 62 * (.7 + rnd.next() * .5);
-    final vy = -(70 + rnd.next() * 60);
-    final r = 1 + rnd.next() * 1.1;
-    crown.add(_Crown(vx, vy, r));
-  }
-  final school = <_Fish>[];
-  for (var i = 0; i < 34; i++) {
-    // A loose teardrop: dense at the head, trailing out behind.
-    final back = rnd.next();
-    final dx = -back * back * 90 + rnd.next() * 14;
-    final dy = (rnd.next() - .5) * (14 + 30 * back);
-    school.add(_Fish(dx, dy, rnd.next() * math.pi * 2, 5 + rnd.next() * 3));
-  }
-  return (crown: crown, school: school);
-}();
-
-// ---------------------------------------------------------------------------
-// The lake's shader, loaded once.
-
-class _FilmAssets {
-  static ui.FragmentProgram? lake;
-  static bool ready = false;
-  static Future<void>? _loading;
-
-  static Future<void> load() => _loading ??= _load();
-
-  static Future<void> _load() async {
-    try {
-      lake = await ui.FragmentProgram.fromAsset('shaders/opening_sea.frag');
-    } catch (_) {
-      // The still lake stands in.
-    }
-    ready = true;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Lake Buhi: a shader over the whole screen, mapped onto the design space.
-
-class _LakePainter extends CustomPainter {
-  _LakePainter(this.t, this.scale, this.offset);
-
-  final double t, scale;
-  final Offset offset;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final a = _seg(t, 0, .8);
-    final swA = .6 * _seg(t, .7, .95) * (1 - _seg(t, 1.8, 2.3));
-    final program = _FilmAssets.lake;
-    if (program != null) {
-      final shader = program.fragmentShader()
-        ..setFloat(0, t)
-        ..setFloat(1, a)
-        ..setFloat(2, _hor)
-        ..setFloat(3, _swellX(t))
-        ..setFloat(4, swA)
-        ..setFloat(5, 1)
-        ..setFloat(6, .5)
-        ..setFloat(7, scale)
-        ..setFloat(8, offset.dx)
-        ..setFloat(9, offset.dy);
-      canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
-      return;
-    }
-    canvas.drawRect(Offset.zero & size, Paint()..color = OpeningColors.navy);
-    canvas.save();
-    canvas.translate(offset.dx, offset.dy);
-    canvas.scale(scale);
-    canvas.drawRect(
-      const Rect.fromLTRB(-2000, _hor, 2360, 2000),
-      Paint()
-        ..shader = ui.Gradient.linear(const Offset(0, _hor), const Offset(0, _h), [
-          OpeningColors.seaFallbackTop.withValues(alpha: a),
-          OpeningColors.seaFallbackDeep.withValues(alpha: a),
-        ]),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_LakePainter old) => old.t != t || old.scale != scale || old.offset != offset;
-}
-
-// ---------------------------------------------------------------------------
-// Sumagang: the dawn sky, the sun, and Mount Iriga rising out of the lake.
-
-Color _cloud(double a) => OpeningColors.cloud.withValues(alpha: _cl(a));
-Color _gold(double a) => OpeningColors.gold.withValues(alpha: _cl(a));
-
-/// Mount Iriga in its own space: the foot of its slopes on the waterline at
-/// y = 0, the summit about 142 up. The cone's top is broken open on one side,
-/// the great breach its collapse left (the slide that dammed Lake Buhi).
-final Path _mountain = Path()
-  ..moveTo(-240, 0)
-  ..cubicTo(-150, -18, -72, -88, -30, -136)
-  ..lineTo(-22, -142)
-  ..cubicTo(-14, -132, -6, -114, 2, -107)
-  ..cubicTo(10, -113, 18, -125, 26, -133)
-  ..lineTo(33, -130)
-  ..cubicTo(72, -92, 150, -20, 250, 0)
-  ..close();
-
-/// The breach's inner face, falling away from the broken rim.
-final Path _breach = Path()
-  ..moveTo(-22, -142)
-  ..cubicTo(-14, -132, -6, -114, 2, -107)
-  ..cubicTo(10, -113, 18, -125, 26, -133)
-  ..cubicTo(36, -104, 40, -76, 30, -52)
-  ..cubicTo(12, -64, -10, -70, -26, -88)
-  ..cubicTo(-30, -108, -28, -126, -22, -142)
-  ..close();
-
-/// The sunlit edge: the rim and the flank facing the sun.
-final Path _rimLight = Path()
-  ..moveTo(-22, -142)
-  ..cubicTo(-14, -132, -6, -114, 2, -107)
-  ..cubicTo(10, -113, 18, -125, 26, -133)
-  ..lineTo(33, -130)
-  ..cubicTo(72, -92, 150, -20, 250, 0);
-
-/// Ridges running down the flanks.
-const _ridges = [
-  (Offset(-22, -142), Offset(-52, -80), Offset(-110, -10)),
-  (Offset(33, -130), Offset(64, -70), Offset(118, -8)),
-  (Offset(30, -52), Offset(36, -28), Offset(52, -4)),
+const _flagColors = [
+  OpeningColors.flagRed,
+  OpeningColors.flagGold,
+  OpeningColors.flagBlue,
+  OpeningColors.flagGreen,
+  OpeningColors.paper,
 ];
 
-class _DawnPainter extends CustomPainter {
-  _DawnPainter(this.t);
+// ---------------------------------------------------------------------------
+// The pop-up page.
+
+class _ScenePainter extends CustomPainter {
+  _ScenePainter(this.t);
 
   final double t;
 
-  /// Where the sun is, in the mountain's space: it climbs from behind the
-  /// right shoulder.
-  Offset get _sun => Offset(_lerp(78, 58, _oC(_seg(t, .4, 2.2))), _lerp(30, -196, _oC(_seg(t, .4, 2.2))));
-
   @override
   void paint(Canvas canvas, Size size) {
-    final k = _zoom(t);
-    canvas.save();
-    canvas.translate(_cx, _cy);
-    canvas.scale(k);
-    canvas.translate(-_cx, -_cy);
     _sky(canvas);
-    _mount(canvas);
-    canvas.restore();
+    _clouds(canvas);
+    _layer(canvas, .35, _ridge);
+    _layer(canvas, .45, _mountain);
+    _layer(canvas, .6, (c) => _paper(c, _strip(458, 14, 46, 1.2), OpeningColors.hillNear));
+    _layer(canvas, .72, _lake);
+    _fish(canvas);
+    _layer(canvas, .82, (c) => _terrace(c, _terrace1, OpeningColors.riceYoung, 0, false));
+    _layer(canvas, .92, (c) => _terrace(c, _terrace2, OpeningColors.riceRipe, 1.6, true));
+    _layer(canvas, 1.02, (c) => _terrace(c, _terrace3, OpeningColors.riceDeep, 3.1, true));
+    _Cart(t).paint(canvas);
+    _layer(canvas, 1.12, _nearRice);
+    _bunting(canvas, const Offset(-20, 64), const Offset(_w + 20, 108), 40, 1.25, 0);
+    _bunting(canvas, const Offset(-20, 132), const Offset(_w + 20, 86), 30, 1.4, 2.1);
+    _veil(canvas);
   }
 
-  /// The sky warms from the horizon up as the sun comes, then settles back a
-  /// little so the seal reads against it.
-  void _sky(Canvas canvas) {
-    final warm = _seg(t, .2, 1.6) * (1 - .45 * _seg(t, 2.8, 3.8));
-    if (warm <= 0) return;
-    canvas.drawRect(
-      const Rect.fromLTRB(-200, 0, 560, _hor),
-      Paint()
-        ..shader = ui.Gradient.linear(const Offset(0, 120), const Offset(0, _hor), [
-          OpeningColors.dawnHigh.withValues(alpha: 0),
-          OpeningColors.dawnHigh.withValues(alpha: .35 * warm),
-          OpeningColors.dawnLow.withValues(alpha: .55 * warm),
-        ], const [0, .6, 1]),
-    );
-  }
-
-  void _mount(Canvas canvas) {
-    final rise = _oC(_seg(t, .35, 1.7));
-    final g = _gather(t);
-    final fade = _seg(t, .3, .75) * (1 - _seg(t, 3.1, 3.45));
-    if (fade <= 0) return;
-    final day = _day(t);
-    final sun = _sun;
-    final glow = _seg(t, .4, 1.4) * (1 - .5 * _seg(t, 2.8, 3.6)) * (1 - g);
-
-    // The mountain's base: on the waterline, then gliding onto the seal's
-    // own mountain, lower left of its obelisk.
-    final base = Offset(_lerp(_cx, 158, g), _lerp(_hor, 352, g));
-    final s = _lerp(1, .21, g);
-
-    // Above the water, the mountain's world; drawn about its base.
+  /// A layer springing up from below the page.
+  void _layer(Canvas canvas, double start, void Function(Canvas) draw) {
+    final p = _pop(t, start);
+    if (p <= 0) return;
     canvas.save();
-    canvas.translate(base.dx, base.dy);
-    canvas.scale(s);
-    // Only what has risen above the water shows, until it lifts off.
-    canvas.clipRect(Rect.fromLTRB(-400, -800, 400, _lerp(0, 400, g)));
-
-    // The sun and its halo, behind the mountain.
-    if (glow > 0) {
-      canvas.drawCircle(
-        sun,
-        170,
-        Paint()
-          ..shader = ui.Gradient.radial(sun, 170, [
-            OpeningColors.flareCore.withValues(alpha: .55 * glow),
-            _gold(.28 * glow),
-            _gold(0),
-          ], const [0, .3, 1]),
-      );
-      _rays(canvas, sun, glow);
-      canvas.drawCircle(
-        sun,
-        19,
-        Paint()
-          ..shader = ui.Gradient.radial(sun, 19, [
-            OpeningColors.flareCore.withValues(alpha: glow),
-            _gold(glow),
-          ], const [.55, 1]),
-      );
-    }
-
-    canvas.translate(0, 170 * (1 - rise));
-    canvas.saveLayer(null, Paint()..color = AppColors.surface.withValues(alpha: fade));
-    _body(canvas, day, glow, 1);
-    canvas.restore();
-    canvas.restore();
-
-    // Its reflection, and the sun's road, on the lake.
-    final still = fade * (1 - g);
-    if (still <= 0) return;
-    canvas.save();
-    canvas.translate(_cx, _hor);
-    canvas.clipRect(const Rect.fromLTRB(-400, 0, 400, 400));
-    canvas.save();
-    canvas.translate(0, -170 * (1 - rise) * .6);
-    canvas.scale(1, -.62);
-    canvas.saveLayer(null, Paint()..color = AppColors.surface.withValues(alpha: .32 * still));
-    _body(canvas, day, glow, 0);
-    canvas.restore();
-    canvas.restore();
-    if (glow > 0 && sun.dy < -100) {
-      final road = glow * _seg(-sun.dy, 100, 170);
-      for (var i = 0; i < 16; i++) {
-        final y = 4.0 + i * i * .55 + i * 2;
-        final wob = math.sin(t * 5 + i * 1.7) * (3 + i * .6);
-        final half = (10 + i * 2.6) * (.6 + .4 * math.sin(t * 7 + i));
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(sun.dx * .8 + wob, y), width: half * 2, height: 1.1 + i * .1), const Radius.circular(2)),
-          Paint()..color = _gold(road * (.5 - i * .028)),
-        );
-      }
-    }
-    canvas.restore();
-
-    // Morning mist along the foot of the mountain.
-    final mist = _seg(t, .5, 1.2) * (1 - _seg(t, 2.4, 3.0));
-    if (mist > 0) {
-      for (final (y, sp, w, a) in const [(_hor - 8, 9.0, 300.0, .22), (_hor - 30, -6.0, 240.0, .14)]) {
-        final x = _cx + sp * t;
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.scale(1, .09);
-        canvas.drawCircle(
-          Offset.zero,
-          w / 2,
-          Paint()..shader = ui.Gradient.radial(Offset.zero, w / 2, [_cloud(a * mist), _cloud(0)]),
-        );
-        canvas.restore();
-      }
-    }
-  }
-
-  /// Soft rays fanning out from the sun, turning slowly.
-  void _rays(Canvas canvas, Offset sun, double glow) {
-    const n = 14;
-    final paint = Paint()..color = _gold(.045 * glow);
-    for (var i = 0; i < n; i++) {
-      final a = i / n * math.pi * 2 + t * .18;
-      final len = 150 + 40 * math.sin(i * 2.3);
-      final path = Path()
-        ..moveTo(sun.dx, sun.dy)
-        ..lineTo(sun.dx + math.cos(a - .045) * len, sun.dy + math.sin(a - .045) * len)
-        ..lineTo(sun.dx + math.cos(a + .045) * len, sun.dy + math.sin(a + .045) * len)
-        ..close();
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  /// The mountain itself: night blue turning green with the day, its breach,
-  /// its ridges and, once the sun is up, a gold rim.
-  void _body(Canvas canvas, double day, double glow, double rim) {
-    canvas.drawPath(
-      _mountain,
-      Paint()
-        ..shader = ui.Gradient.linear(const Offset(0, -142), Offset.zero, [
-          Color.lerp(OpeningColors.mountainNightTop, OpeningColors.mountainDayTop, day)!,
-          Color.lerp(OpeningColors.mountainNightBase, OpeningColors.mountainDayBase, day)!,
-        ]),
-    );
-    canvas.drawPath(
-      _breach,
-      Paint()
-        ..shader = ui.Gradient.linear(const Offset(0, -142), const Offset(0, -52), [
-          Color.lerp(OpeningColors.mountainNightBase, OpeningColors.breachDay, day)!.withValues(alpha: .9),
-          Color.lerp(OpeningColors.mountainNightBase, OpeningColors.breachDay, day)!.withValues(alpha: 0),
-        ]),
-    );
-    final ridge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..strokeCap = StrokeCap.round
-      ..color = _cloud(.08 + .1 * day);
-    for (final (a, c, b) in _ridges) {
-      canvas.drawPath(Path()..moveTo(a.dx, a.dy)..quadraticBezierTo(c.dx, c.dy, b.dx, b.dy), ridge);
-    }
-    if (rim > 0 && glow > 0) {
-      canvas.drawPath(
-        _rimLight,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.2
-          ..strokeJoin = StrokeJoin.round
-          ..shader = ui.Gradient.linear(const Offset(-22, -142), const Offset(250, 0), [
-            OpeningColors.flareCore.withValues(alpha: .95 * glow),
-            _gold(.7 * glow),
-            _gold(0),
-          ], const [0, .3, 1]),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DawnPainter old) => old.t != t;
-}
-
-// ---------------------------------------------------------------------------
-// The foreground: the drop, the sinarapan, the rice and the palm.
-
-class _FilmPainter extends CustomPainter {
-  _FilmPainter(this.t);
-
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = _zoom(t);
-    canvas.save();
-    canvas.translate(_cx, _cy);
-    canvas.scale(k);
-    canvas.translate(-_cx, -_cy);
-    _drop(canvas);
-    _school(canvas);
-    _Land(t).paint(canvas);
-    canvas.restore();
-  }
-
-  void _drop(Canvas canvas) {
-    if (t < .5) {
-      final f = _iQ(_seg(t, .12, .5)), y = _lerp(70, _imp - 6, f), a = _seg(t, .04, .14);
-      // Its reflection rises to meet it.
-      final ry = _imp + (_imp - y) * .32, ra = a * .5 * f;
-      canvas.save();
-      canvas.translate(_cx + math.sin(t * 30) * .6, ry);
-      canvas.scale(1, -.55);
-      _dropShape(canvas, ra);
-      canvas.restore();
-      canvas.drawRect(
-        Rect.fromLTWH(_cx - .6, y - 30 * f, 1.2, 30 * f),
-        Paint()..shader = ui.Gradient.linear(Offset(0, y - 30), Offset(0, y), [_cloud(0), _cloud(.3 * a)]),
-      );
-      canvas.save();
-      canvas.translate(_cx, y);
-      canvas.scale(1, 1 + .3 * f);
-      _dropShape(canvas, a);
-      canvas.restore();
-      return;
-    }
-    final fl = _seg(t, .5, .9);
-    if (fl < 1) {
-      canvas.save();
-      canvas.translate(_cx, _imp);
-      canvas.scale(1, .24);
-      canvas.drawCircle(
-        Offset.zero,
-        46,
-        Paint()..shader = ui.Gradient.radial(Offset.zero, 46, [_cloud(math.sin(math.pi * fl) * .6), _cloud(0)]),
-      );
-      canvas.restore();
-    }
-    final a = t - .5;
-    if (a < .55) {
-      final paint = Paint()..color = _cloud(.9 * (1 - a / .55));
-      for (final c in _particles.crown) {
-        final y = _imp + c.vy * a + 230 * a * a;
-        if (y > _imp + 1) continue;
-        canvas.drawOval(Rect.fromCenter(center: Offset(_cx + c.vx * a, y), width: c.r * 2, height: c.r * 2.6), paint);
-      }
-    }
-    final j = _seg(t, .58, .95);
-    if (j > 0 && j < 1) {
-      canvas.save();
-      canvas.translate(_cx, _imp - 40 * math.sin(math.pi * j));
-      canvas.scale(.45);
-      _dropShape(canvas, 1 - j * .5);
-      canvas.restore();
-    }
-  }
-
-  void _dropShape(Canvas canvas, double alpha) {
-    if (alpha <= 0) return;
-    final path = Path()
-      ..moveTo(0, -12)
-      ..cubicTo(3, -6, 6.5, -1, 6.5, 3)
-      ..arcTo(Rect.fromCircle(center: const Offset(0, 3), radius: 6.5), 0, math.pi, false)
-      ..cubicTo(-6.5, -1, -3, -6, 0, -12)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          const Offset(0, 2),
-          8,
-          [
-            OpeningColors.blue.withValues(alpha: .25 * alpha),
-            OpeningColors.dropLight.withValues(alpha: .55 * alpha),
-            _cloud(.95 * alpha),
-          ],
-          const [0, .7, 1],
-          TileMode.clamp,
-          null,
-          const Offset(-1, 3),
-          1,
-        ),
-    );
-    canvas.save();
-    canvas.translate(-2.2, 1);
-    canvas.rotate(-.4);
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset.zero, width: 2.6, height: 4),
-      Paint()..color = AppColors.surface.withValues(alpha: .95 * alpha),
-    );
-    canvas.restore();
-  }
-
-  /// A school of sinarapan, the tiny fish Lake Buhi is known for, glinting
-  /// in the new light as it sweeps across the water and turns away.
-  void _school(Canvas canvas) {
-    final p = _seg(t, 1.0, 2.7);
-    if (p <= 0 || p >= 1) return;
-    final a = _seg(t, 1.0, 1.25) * (1 - _seg(t, 2.35, 2.7));
-    // The school's head: across the lake in a shallow arc.
-    final u = _ioC(p);
-    final head = Offset(_lerp(-20, 410, u), 548 - 34 * math.sin(math.pi * u));
-    final dir = math.atan2(-34 * math.pi * math.cos(math.pi * u), 430);
-    final cd = math.cos(dir), sd = math.sin(dir);
-    for (final f in _particles.school) {
-      final wig = math.sin(t * 9 + f.ph) * 3;
-      final lx = f.dx + math.sin(t * 3.1 + f.ph) * 4, ly = f.dy + wig;
-      final pos = head + Offset(lx * cd - ly * sd, lx * sd + ly * cd);
-      // Each fish flashes as it turns its side to the sun.
-      final flash = .5 + .5 * math.sin(t * 14 + f.ph * 3);
-      canvas.save();
-      canvas.translate(pos.dx, pos.dy);
-      canvas.rotate(dir + math.cos(t * 9 + f.ph) * .25);
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: f.len, height: f.len * .34),
-        Paint()..color = Color.lerp(OpeningColors.fishBody, OpeningColors.grainShine, flash)!.withValues(alpha: a * (.75 + .25 * flash)),
-      );
-      if (flash > .75) {
-        canvas.drawCircle(Offset.zero, 4, Paint()..color = _gold(a * (flash - .75) * 2.4));
-      }
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_FilmPainter old) => old.t != t;
-}
-
-// ---------------------------------------------------------------------------
-// Rice for the Tinagba harvest and a coconut palm, drawn in code so they
-// grow, unfold and bend.
-
-typedef _P = Offset;
-
-_P _q(_P a, _P c, _P b, double u) =>
-    Offset((1 - u) * (1 - u) * a.dx + 2 * (1 - u) * u * c.dx + u * u * b.dx, (1 - u) * (1 - u) * a.dy + 2 * (1 - u) * u * c.dy + u * u * b.dy);
-
-_P _qt(_P a, _P c, _P b, double u) {
-  final x = 2 * (1 - u) * (c.dx - a.dx) + 2 * u * (b.dx - c.dx);
-  final y = 2 * (1 - u) * (c.dy - a.dy) + 2 * u * (b.dy - c.dy);
-  final l = math.sqrt(x * x + y * y);
-  return l == 0 ? const Offset(1, 0) : Offset(x / l, y / l);
-}
-
-class _Land {
-  _Land(this.t);
-
-  final double t;
-  double _bend = 0, _bh = 220;
-
-  /// Bends a point by the wind, more the higher it is.
-  _P _bp(_P p) {
-    final s = _cl(-p.dy / _bh);
-    return Offset(p.dx + _bend * s * s, p.dy);
-  }
-
-  void paint(Canvas canvas) {
-    if (t < 1.85) return;
-    final mq = _gather(t), fade = 1 - _seg(t, 3.15, 3.5);
-    if (fade <= 0) return;
-    final push = 20 * math.exp(-math.max(0, t - 2.05) * 2.4) * _seg(t, 1.85, 2.05);
-    final breeze = math.sin(t * 2.1) * 4 * _seg(t, 2.1, 2.6);
-
-    canvas.save();
-    // Into the seal's green field, below its mountain.
-    canvas.translate(_lerp(24, 150, mq), _lerp(690, 374, mq));
-    canvas.rotate(_lerp(0, .12, mq));
-    canvas.scale(_lerp(1, .2, mq));
-    _bend = push + breeze;
-    _withAlpha(canvas, _seg(t, 1.85, 1.95) * fade, _rice);
-    canvas.restore();
-
-    // Onto the seal's own coconut palms, right of its obelisk.
-    final sc = _lerp(1, .2, mq);
-    canvas.save();
-    canvas.translate(_lerp(350, 214, mq), _lerp(700, 378, mq));
-    canvas.rotate(_lerp(-.18, 0, _oC(_seg(t, 1.95, 2.6))));
-    canvas.scale(sc);
-    _bend = -(push * .7 + breeze * 1.3);
-    _palm(canvas, _seg(t, 1.95, 2.05) * fade);
-    canvas.restore();
-  }
-
-  void _withAlpha(Canvas canvas, double alpha, void Function(Canvas) draw) {
-    if (alpha <= 0) return;
-    if (alpha >= 1) return draw(canvas);
-    canvas.saveLayer(null, Paint()..color = AppColors.surface.withValues(alpha: alpha));
+    canvas.translate(0, 240 * (1 - p));
     draw(canvas);
     canvas.restore();
   }
 
-  /// A leaf blade: a tapered ribbon along a curve, with a light edge.
-  void _blade(Canvas canvas, _P a, _P c, _P b, double w, double grow, Paint fill, Color edge) {
-    if (grow <= 0) return;
-    const n = 16;
-    final left = <Offset>[], right = <Offset>[];
-    for (var i = 0; i <= n; i++) {
-      final u = i / n * grow, p = _q(a, c, b, u), tn = _qt(a, c, b, u);
-      final ww = w * math.pow(math.sin(math.pi * math.min(.98, u * .92 + .04)), .7) * (u < grow - .02 ? 1 : .3);
-      left.add(_bp(Offset(p.dx - tn.dy * ww, p.dy + tn.dx * ww)));
-      right.add(_bp(Offset(p.dx + tn.dy * ww, p.dy - tn.dx * ww)));
+  /// The launch screen's navy, then the morning sky opening out from the sun.
+  void _sky(Canvas canvas) {
+    const stage = Rect.fromLTWH(0, 0, _w, _h);
+    canvas.drawRect(stage, Paint()..color = OpeningColors.navy);
+    final reveal = 900 * _ioC(_seg(t, .12, .85));
+    if (reveal > 0) {
+      canvas.save();
+      canvas.clipPath(Path()..addOval(Rect.fromCircle(center: _sunC, radius: reveal)));
+      canvas.drawRect(
+        stage,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: const [OpeningColors.skyTop, OpeningColors.skyLow],
+            stops: const [.05, .62],
+          ).createShader(stage),
+      );
+      canvas.restore();
     }
-    final shape = Path()..addPolygon([...left, ...right.reversed], true);
-    canvas.drawPath(shape, fill);
-    canvas.drawPath(
-      Path()..addPolygon(left, false),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = .7
-        ..color = edge,
-    );
+
+    // The sun: a gold dot first, then its paper rays fanning out, turning.
+    final sr = 40 * _oB(_seg(t, 0, .45));
+    if (sr <= 0) return;
+    final rays = _oC(_seg(t, .4, 1.1));
+    if (rays > 0) {
+      const n = 16;
+      final ray = Paint()..color = OpeningColors.sunRay;
+      for (var i = 0; i < n; i++) {
+        final a = i / n * math.pi * 2 + t * .25;
+        final r0 = sr + 6, r1 = sr + 6 + (i.isEven ? 26 : 16) * rays;
+        final path = Path()
+          ..moveTo(_sunC.dx + math.cos(a - .09) * r0, _sunC.dy + math.sin(a - .09) * r0)
+          ..lineTo(_sunC.dx + math.cos(a) * r1, _sunC.dy + math.sin(a) * r1)
+          ..lineTo(_sunC.dx + math.cos(a + .09) * r0, _sunC.dy + math.sin(a + .09) * r0)
+          ..close();
+        canvas.drawPath(path, ray);
+      }
+    }
+    _paper(canvas, Path()..addOval(Rect.fromCircle(center: _sunC, radius: sr)), OpeningColors.sun);
   }
 
-  void _curve(Canvas canvas, _P a, _P c, _P b, double grow, double width, Paint paint) {
-    if (grow <= 0) return;
-    final points = [for (var i = 0; i <= 18; i++) _bp(_q(a, c, b, i / 18 * grow))];
-    canvas.drawPath(
-      Path()..addPolygon(points, false),
-      paint
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+  /// Two paper clouds, drifting.
+  void _clouds(Canvas canvas) {
+    for (final (c, s, start, drift) in const [(Offset(70, 196), 1.0, .55, 7.0), (Offset(300, 300), .75, .7, -5.0)]) {
+      final p = _oB(_seg(t, start, start + .5));
+      if (p <= 0) continue;
+      canvas.save();
+      canvas.translate(c.dx + drift * t, c.dy);
+      canvas.scale(s * p);
+      final cloud = Path()
+        ..addOval(Rect.fromCircle(center: const Offset(-22, 4), radius: 16))
+        ..addOval(Rect.fromCircle(center: const Offset(0, -6), radius: 22))
+        ..addOval(Rect.fromCircle(center: const Offset(24, 4), radius: 15))
+        ..addRRect(RRect.fromRectAndRadius(const Rect.fromLTRB(-38, 2, 40, 20), const Radius.circular(9)));
+      _paper(canvas, Path.combine(PathOperation.union, cloud, Path()), OpeningColors.paper, lift: .8);
+      canvas.restore();
+    }
   }
 
-  static const _riceLeaves = [
-    (Offset(0, 0), Offset(-10, -70), Offset(-44, -128), 6.5),
-    (Offset(2, 0), Offset(20, -58), Offset(70, -92), 5.5),
-    (Offset(0, 0), Offset(-4, -105), Offset(-24, -172), 5.0),
-    (Offset(4, 0), Offset(44, -36), Offset(104, -54), 4.5),
-    (Offset(0, 0), Offset(8, -80), Offset(14, -148), 4.5),
-  ];
+  void _ridge(Canvas canvas) {
+    final path = Path()
+      ..moveTo(-40, 520)
+      ..lineTo(-40, 424)
+      ..cubicTo(20, 396, 60, 404, 96, 420)
+      ..cubicTo(140, 438, 200, 410, 250, 396)
+      ..cubicTo(300, 384, 340, 402, _w + 40, 412)
+      ..lineTo(_w + 40, 520)
+      ..close();
+    _paper(canvas, path, OpeningColors.ridgeFar);
+  }
 
-  static const _riceStems = [
-    (a: Offset(3, 0), c: Offset(8, -120), b: Offset(26, -204), dc: Offset(96, -238), de: Offset(150, -118), ph: 0.0),
-    (a: Offset(5, 0), c: Offset(16, -104), b: Offset(44, -178), dc: Offset(112, -196), de: Offset(168, -78), ph: 1.3),
-    (a: Offset(1, 0), c: Offset(-2, -112), b: Offset(4, -192), dc: Offset(62, -228), de: Offset(98, -132), ph: 2.4),
-  ];
-
-  void _rice(Canvas canvas) {
-    _bh = 230;
-    final gs = _oC(_seg(t, 1.85, 2.45)), gl = _oC(_seg(t, 1.85, 2.4)), gp = _seg(t, 2.15, 2.8);
-    final leaf = Paint()
-      ..shader = ui.Gradient.linear(const Offset(0, 0), const Offset(0, -170), const [
-        OpeningColors.riceLeafDark,
-        OpeningColors.green,
-        OpeningColors.riceLeafLight,
-      ], const [0, .55, 1]);
-    for (var i = 0; i < _riceLeaves.length; i++) {
-      final l = _riceLeaves[i];
-      _blade(canvas, l.$1, l.$2, l.$3, l.$4, _cl(gl * 1.15 - i * .06), leaf, OpeningColors.riceLeafEdge.withValues(alpha: .35));
+  /// Mount Iriga: a broad cone whose top is broken open, the breach its old
+  /// collapse left (the slide that dammed Lake Buhi).
+  void _mountain(Canvas canvas) {
+    final body = Path()
+      ..moveTo(-30, 500)
+      ..cubicTo(60, 440, 116, 330, 142, 270)
+      ..lineTo(150, 262)
+      ..cubicTo(158, 272, 166, 288, 174, 294)
+      ..cubicTo(182, 288, 190, 274, 198, 266)
+      ..lineTo(206, 272)
+      ..cubicTo(232, 330, 300, 440, _w + 40, 492)
+      ..lineTo(_w + 40, 520)
+      ..lineTo(-30, 520)
+      ..close();
+    _paper(canvas, body, OpeningColors.mountain);
+    final breach = Path()
+      ..moveTo(150, 262)
+      ..cubicTo(158, 272, 166, 288, 174, 294)
+      ..cubicTo(182, 288, 190, 274, 198, 266)
+      ..cubicTo(204, 300, 200, 336, 186, 360)
+      ..cubicTo(170, 346, 150, 322, 146, 300)
+      ..close();
+    _paper(canvas, breach, OpeningColors.crater, lift: .5);
+    // Ridges cut into the flanks.
+    final ridge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.white.withValues(alpha: .18);
+    for (final (a, c, b) in const [
+      (Offset(142, 276), Offset(112, 360), Offset(60, 452)),
+      (Offset(206, 276), Offset(236, 360), Offset(300, 450)),
+      (Offset(186, 362), Offset(196, 400), Offset(214, 440)),
+    ]) {
+      canvas.drawPath(Path()..moveTo(a.dx, a.dy)..quadraticBezierTo(c.dx, c.dy, b.dx, b.dy), ridge);
     }
-    final stem = ui.Gradient.linear(const Offset(0, 0), const Offset(0, -210), const [
-      OpeningColors.riceStemBase,
-      OpeningColors.riceStemMid,
-      OpeningColors.riceHead,
-    ], const [0, .7, 1]);
-    for (final s in _riceStems) {
-      _curve(canvas, s.a, s.c, s.b, gs, 2.2, Paint()..shader = stem);
-      if (gs < 1) continue;
-      final sway = math.sin(t * 2.4 + s.ph) * 3 * _seg(t, 2.2, 2.7);
-      final de = Offset(s.de.dx + sway, s.de.dy + sway.abs() * .4);
-      final pg = _oC(_cl(gp * 1.4 - s.ph * .08));
-      _curve(canvas, s.b, s.dc, de, pg, 1.3, Paint()..color = OpeningColors.riceHead.withValues(alpha: .95));
-      // Grains appear one by one along the drooping head.
-      const ng = 13;
-      for (var i = 0; i < ng; i++) {
-        final u = .1 + i / ng * .9;
-        final pop = _oC(_cl((pg - u) / .12 + .2));
-        if (pop <= 0) continue;
-        final p = _bp(_q(s.b, s.dc, de, u)), tn = _qt(s.b, s.dc, de, u);
-        for (final side in const [-1.0, 1.0]) {
-          final ang = math.atan2(tn.dy, tn.dx) + side * .75;
-          final off = 4.6 * side;
-          final sc = pop * (1 - u * .25);
-          canvas.save();
-          canvas.translate(p.dx - tn.dy * off, p.dy + tn.dx * off);
-          canvas.rotate(ang);
-          canvas.scale(sc);
-          canvas.drawOval(Rect.fromCenter(center: const Offset(3, 0), width: 3.2, height: 1.8), Paint()..color = OpeningColors.grainHusk);
-          canvas.drawOval(Rect.fromCenter(center: const Offset(8, 0), width: 11.6, height: 5.2), Paint()..color = OpeningColors.gold);
-          canvas.drawOval(
-            Rect.fromCenter(center: const Offset(7, -.9), width: 6, height: 1.8),
-            Paint()..color = OpeningColors.grainShine.withValues(alpha: .9),
+  }
+
+  /// Lake Buhi, its paper ripples sliding to and fro.
+  void _lake(Canvas canvas) {
+    _paper(canvas, _strip(_lakeTop, 2.5, 12, 0, bottom: 560), OpeningColors.lake);
+    final wave = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..color = OpeningColors.lakeLight;
+    for (final (y, x0, len, ph) in const [(494.0, 30.0, 70.0, 0.0), (506.0, 200.0, 90.0, 1.7), (500.0, 120.0, 40.0, 3.1)]) {
+      final dx = math.sin(t * 1.6 + ph) * 10;
+      final path = Path()..moveTo(x0 + dx, y);
+      for (var x = 0.0; x <= len; x += 4) {
+        path.lineTo(x0 + dx + x, y + 1.6 * math.sin(x / 5 + t * 4 + ph));
+      }
+      canvas.drawPath(path, wave);
+    }
+  }
+
+  /// Sinarapan leaping from the lake, each in an arc with a splash at either
+  /// end; a second school follows the first.
+  void _fish(Canvas canvas) {
+    for (final (start, x0, dir) in const [
+      (1.2, 52.0, 1.0),
+      (1.38, 250.0, -1.0),
+      (1.6, 120.0, 1.0),
+      (1.82, 300.0, -1.0),
+      (2.5, 80.0, 1.0),
+      (2.75, 220.0, -1.0),
+      (3.0, 150.0, 1.0),
+    ]) {
+      final p = _seg(t, start, start + .62);
+      if (p <= 0 || p >= 1) {
+        continue;
+      }
+      const surface = _lakeTop + 8, reach = 46.0, height = 54.0;
+      final x = x0 + dir * reach * p, y = surface - height * math.sin(math.pi * p);
+      final angle = math.atan2(-height * math.pi * math.cos(math.pi * p), dir * reach);
+      // Splashes where it leaves the water and where it returns.
+      for (final (q, sx) in [(p, x0), (p - .82, x0 + dir * reach)]) {
+        if (q < 0 || q > .22) continue;
+        final k = q / .22;
+        for (var i = -2; i <= 2; i++) {
+          canvas.drawCircle(
+            Offset(sx + i * 5 * (1 + k), surface - 10 * math.sin(math.pi * k) * (1 - i.abs() * .25)),
+            1.6 * (1 - k),
+            Paint()..color = _a(OpeningColors.lakeLight, 1 - k),
           );
-          canvas.restore();
+        }
+      }
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(angle);
+      if (dir < 0) canvas.scale(1, -1);
+      final body = Path()..addOval(Rect.fromCenter(center: Offset.zero, width: 18, height: 6.5));
+      final tail = Path()
+        ..moveTo(-7, 0)
+        ..lineTo(-13, -4.5)
+        ..lineTo(-12, 0)
+        ..lineTo(-13, 4.5)
+        ..close();
+      _paper(canvas, Path.combine(PathOperation.union, body, tail), OpeningColors.fish, lift: .4);
+      canvas.drawLine(const Offset(-6, .5), const Offset(7, .5), Paint()
+        ..color = OpeningColors.fishStripe
+        ..strokeWidth = 1.1);
+      canvas.drawCircle(const Offset(6, -1), .9, Paint()..color = OpeningColors.ink);
+      canvas.restore();
+    }
+  }
+
+  /// A rice terrace: a wavy paper strip with rows of stalks cut into it and,
+  /// on the ripe ones, the drooping heads of grain.
+  void _terrace(Canvas canvas, double top, Color color, double phase, bool ripe) {
+    _paper(canvas, _strip(top, 4, 30, phase), color);
+    final stalk = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round
+      ..color = OpeningColors.riceStalk.withValues(alpha: .38);
+    for (var row = 0; row < 2; row++) {
+      final y = top + 16 + row * 18;
+      for (var x = 6.0 + row * 9; x < _w; x += 18) {
+        final sway = math.sin(t * 2.4 + x / 40 + phase) * 1.6;
+        final base = Offset(x, y + 4 * math.sin(x / 30 + phase));
+        canvas.drawLine(base, base + Offset(-4 + sway, -8), stalk);
+        canvas.drawLine(base, base + Offset(4 + sway, -8), stalk);
+        if (ripe) {
+          canvas.drawCircle(base + Offset(5 + sway, -9), 1.6, Paint()..color = OpeningColors.paper.withValues(alpha: .55));
         }
       }
     }
   }
 
-  void _frond(Canvas canvas, List<_P> rach, double gr, double gu, bool dark, double scale) {
-    final a = rach[0], c = rach[1], b = rach[2];
-    _curve(canvas, a, c, b, gr, 2.4 * scale, Paint()..color = dark ? OpeningColors.palmRachisShade : OpeningColors.palmRachisLight);
-    const n = 17;
-    for (var i = 0; i < n; i++) {
-      final k = .1 + i / n * .88;
-      if (k > gr) break;
-      final open = _oC(_cl((gu - k * .55) / .45));
-      final p = _q(a, c, b, k), tn = _qt(a, c, b, k);
-      final len = (26 + 64 * math.sin(math.pi * (.15 + .75 * k))) * (1 - .25 * k) * scale, w = (5.2 - 2 * k) * scale;
-      for (final side in const [-1.0, 1.0]) {
-        final ang = side * _lerp(.06, 1.0 - .3 * k, open);
-        final ca = math.cos(ang), sa = math.sin(ang);
-        final dx = tn.dx * ca - tn.dy * sa, dy = tn.dx * sa + tn.dy * ca;
-        final tip = Offset(p.dx + dx * len, p.dy + dy * len + len * .22 * open);
-        final mid = Offset(p.dx + dx * len * .55, p.dy + dy * len * .55 - len * .06);
-        final fill = dark
-            ? (side > 0 ? OpeningColors.palmLeafShadeA : OpeningColors.palmLeafShadeB)
-            : (side > 0 ? OpeningColors.palmLeafLight : OpeningColors.green);
-        _blade(
-          canvas,
-          p,
-          mid,
-          tip,
-          w,
-          open > 0 ? 1 : 0,
-          Paint()..color = fill,
-          dark ? OpeningColors.palmEdgeShade.withValues(alpha: .15) : OpeningColors.palmEdgeLight.withValues(alpha: .42),
-        );
+  /// The foreground: a last green terrace with tall rice standing in it.
+  void _nearRice(Canvas canvas) {
+    _paper(canvas, _strip(_near, 5, 22, .6), OpeningColors.riceNear, lift: 1.4);
+    final blade = Paint()..color = OpeningColors.riceYoung;
+    final head = Paint()..color = OpeningColors.riceRipe;
+    for (var x = 14.0; x < _w; x += 38) {
+      final sway = math.sin(t * 2 + x / 50) * 3;
+      final base = Offset(x, _near + 30);
+      for (final (lean, h) in const [(-10.0, 44.0), (2.0, 58.0), (12.0, 40.0)]) {
+        final tip = base + Offset(lean + sway, -h);
+        final path = Path()
+          ..moveTo(base.dx - 2, base.dy)
+          ..quadraticBezierTo(base.dx + lean * .3, base.dy - h * .6, tip.dx, tip.dy)
+          ..quadraticBezierTo(base.dx + lean * .3 + 2, base.dy - h * .6, base.dx + 2, base.dy)
+          ..close();
+        canvas.drawPath(path, blade);
+      }
+      // A ripe head nodding over the leaves.
+      final stem = base + Offset(4 + sway, -62);
+      for (var i = 0; i < 5; i++) {
+        canvas.drawOval(Rect.fromCenter(center: stem + Offset(4.0 + i * 3.2, i * 4.2), width: 4.4, height: 3), head);
       }
     }
   }
 
-  void _palm(Canvas canvas, double alpha) {
-    _bh = 210;
-    final gr = _oC(_seg(t, 1.95, 2.45)), gu = _seg(t, 2.05, 2.85);
-    _withAlpha(canvas, alpha * .85, (c) => _frond(c, const [Offset(0, 0), Offset(-8, -120), Offset(-58, -205)], gr, gu, true, .85));
-    _withAlpha(canvas, alpha, (c) => _frond(c, const [Offset(0, 0), Offset(-34, -146), Offset(-168, -182)], gr, gu, false, 1));
+  /// A string of festival flags, dropping in from above and swinging.
+  void _bunting(Canvas canvas, Offset a, Offset b, double sag, double start, double phase) {
+    final p = _oB(_seg(t, start, start + .7));
+    if (p <= 0) return;
+    final drop = -220 * (1 - p);
+    Offset at(double u) => Offset(_lerp(a.dx, b.dx, u), _lerp(a.dy, b.dy, u) + sag * 4 * u * (1 - u) + drop);
+
+    final string = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i <= 40; i++) {
+      final q = at(i / 40);
+      string.lineTo(q.dx, q.dy);
+    }
+    canvas.drawPath(
+      string,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = OpeningColors.woodDark.withValues(alpha: .7),
+    );
+    const n = 17;
+    final settle = math.exp(-3 * math.max(0, t - start - .5));
+    for (var i = 1; i < n; i++) {
+      final anchor = at(i / n);
+      final swing = math.sin(t * 3.2 + i * .9 + phase) * (.07 + .35 * settle);
+      canvas.save();
+      canvas.translate(anchor.dx, anchor.dy);
+      canvas.rotate(swing);
+      final flag = Path()
+        ..moveTo(-7, 0)
+        ..lineTo(7, 0)
+        ..lineTo(0, 17)
+        ..close();
+      _paper(canvas, flag, _flagColors[(i + phase.round()) % _flagColors.length], lift: .5);
+      canvas.restore();
+    }
+  }
+
+  /// The morning softens behind the seal, the name and the motto.
+  void _veil(Canvas canvas) {
+    final v = _seg(t, 2.95, 3.5);
+    if (v <= 0) return;
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, _w, _h),
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            OpeningColors.paper.withValues(alpha: .93 * v),
+            OpeningColors.paper.withValues(alpha: .8 * v),
+            OpeningColors.paper.withValues(alpha: 0),
+          ],
+          stops: const [0, .55, 1],
+        ).createShader(Rect.fromCircle(center: const Offset(_w / 2, 370), radius: 340)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ScenePainter old) => old.t != t;
+}
+
+// ---------------------------------------------------------------------------
+// The Tinagba cart: a carabao pulling the harvest under an arch of flags.
+
+class _Cart {
+  _Cart(this.t);
+
+  final double t;
+
+  /// The ground the wheels and hooves stand on, a little into the near
+  /// terrace so it hides their feet.
+  static const _ground = _near + 8;
+  static const _scale = .85;
+
+  void paint(Canvas canvas) {
+    final go = _oC(_seg(t, 1.45, 3.0));
+    if (go <= 0) return;
+    // The carabao's shoulder, from off the page to just right of centre.
+    final x = _lerp(-90, 218, go);
+    final travelled = (x + 90) / _scale;
+    final walking = go < 1;
+    final step = travelled / 9;
+    final bob = walking ? math.sin(step * 2) * 1.2 : 0.0;
+
+    canvas.save();
+    canvas.translate(x, _ground);
+    canvas.scale(_scale);
+    _cart(canvas, travelled, bob);
+    _carabao(canvas, step, bob, walking);
+    canvas.restore();
+  }
+
+  void _cart(Canvas canvas, double travelled, double bob) {
+    // The shaft, from the cart to the yoke.
+    canvas.drawLine(
+      Offset(-64, -46 + bob * .5),
+      Offset(18, -60 + bob),
+      Paint()
+        ..color = OpeningColors.woodDark
+        ..strokeWidth = 3.4
+        ..strokeCap = StrokeCap.round,
+    );
+
+    canvas.save();
+    canvas.translate(0, bob * .4);
+    // The harvest: rice sheaves, leaves and fruit heaped in the bed.
+    final heap = Path()
+      ..moveTo(-152, -78)
+      ..quadraticBezierTo(-140, -118, -110, -112)
+      ..quadraticBezierTo(-88, -128, -70, -100)
+      ..quadraticBezierTo(-60, -92, -62, -78)
+      ..close();
+    _paper(canvas, heap, OpeningColors.riceNear, lift: .6);
+    final straw = Paint()
+      ..color = OpeningColors.riceDeep
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    for (final (cx, cy, r) in const [(-136.0, -96.0, 12.0), (-110.0, -104.0, 13.0), (-86.0, -98.0, 11.0)]) {
+      // The sheaf's heads, fanned out above its tie.
+      for (var i = -2; i <= 2; i++) {
+        final sway = math.sin(t * 3 + cx + i) * 1.2;
+        canvas.drawLine(Offset(cx + i * 1.5, cy - r * .6), Offset(cx + i * 4.5 + sway, cy - r * 1.7), straw);
+      }
+      final sheaf = Path()..addOval(Rect.fromCenter(center: Offset(cx, cy), width: r * 1.3, height: r * 2.2));
+      _paper(canvas, sheaf, OpeningColors.riceRipe, lift: .5);
+      canvas.drawLine(Offset(cx - r * .5, cy + 2), Offset(cx + r * .5, cy + 2), Paint()
+        ..color = OpeningColors.riceStalk
+        ..strokeWidth = 1.6);
+    }
+    for (final (cx, cy, c) in const [
+      (-148.0, -84.0, OpeningColors.flagRed),
+      (-124.0, -82.0, OpeningColors.sun),
+      (-98.0, -84.0, OpeningColors.flagRed),
+      (-74.0, -84.0, OpeningColors.sun),
+    ]) {
+      _paper(canvas, Path()..addOval(Rect.fromCircle(center: Offset(cx, cy), radius: 6)), c, lift: .4);
+    }
+
+    // The bed, its slats, and the arch of flags over it.
+    _paper(canvas, Path()..addRRect(RRect.fromRectAndRadius(const Rect.fromLTRB(-162, -80, -54, -42), const Radius.circular(4))), OpeningColors.wood);
+    final slat = Paint()
+      ..color = OpeningColors.woodDark.withValues(alpha: .5)
+      ..strokeWidth = 1.2;
+    for (final y in const [-68.0, -55.0]) {
+      canvas.drawLine(Offset(-160, y), Offset(-56, y), slat);
+    }
+    final arch = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = OpeningColors.woodDark;
+    canvas.drawPath(
+      Path()
+        ..moveTo(-158, -80)
+        ..cubicTo(-158, -150, -58, -150, -58, -80),
+      arch,
+    );
+    for (var i = 0; i < 7; i++) {
+      final u = (i + .5) / 7;
+      final p = _bez(const Offset(-158, -80), const Offset(-158, -150), const Offset(-58, -150), const Offset(-58, -80), u);
+      final swing = math.sin(t * 4 + i) * .15;
+      canvas.save();
+      canvas.translate(p.dx, p.dy);
+      canvas.rotate(swing);
+      _paper(canvas, Path()..moveTo(-4.5, 0)..lineTo(4.5, 0)..lineTo(0, 10)..close(), _flagColors[i % 4], lift: .3);
+      canvas.restore();
+    }
+    canvas.restore();
+
+    // The wheel, turning as the cart goes.
+    const hub = Offset(-108, -34), r = 34.0;
+    final spin = travelled / r;
+    canvas.drawCircle(hub + const Offset(0, 3), r, Paint()
+      ..color = OpeningColors.paperShadow.withValues(alpha: .2)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3));
+    final spoke = Paint()
+      ..color = OpeningColors.wood
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 8; i++) {
+      final a = spin + i * math.pi / 4;
+      canvas.drawLine(hub, hub + Offset(math.cos(a), math.sin(a)) * (r - 3), spoke);
+    }
+    canvas.drawCircle(hub, r - 2, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
+      ..color = OpeningColors.woodDark);
+    canvas.drawCircle(hub, 6, Paint()..color = OpeningColors.woodDark);
+    canvas.drawCircle(hub, 2.4, Paint()..color = OpeningColors.sun);
+  }
+
+  /// The carabao, side on and facing the way it walks: its legs stepping,
+  /// head nodding, tail swishing, and the great swept-back horns.
+  void _carabao(Canvas canvas, double step, double bob, bool walking) {
+    final legPaint = Paint()..color = OpeningColors.carabao;
+    for (final (lx, ph, far) in const [(-28.0, 0.0, true), (24.0, math.pi, true), (-18.0, math.pi, false), (34.0, 0.0, false)]) {
+      final swing = walking ? math.sin(step + ph) * .38 : 0.0;
+      canvas.save();
+      canvas.translate(lx, -34 + bob);
+      canvas.rotate(swing);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(const Rect.fromLTRB(-3.6, 0, 3.6, 36), const Radius.circular(3)),
+        far ? (Paint()..color = OpeningColors.carabao.withValues(alpha: .75)) : legPaint,
+      );
+      canvas.restore();
+    }
+
+    canvas.save();
+    canvas.translate(0, bob);
+    // The tail.
+    final tail = walking ? math.sin(step * 1.3) * .3 : math.sin(t * 2) * .2;
+    canvas.save();
+    canvas.translate(-40, -60);
+    canvas.rotate(.5 + tail);
+    canvas.drawLine(Offset.zero, const Offset(-2, 24), Paint()
+      ..color = OpeningColors.carabao
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(-2, 26), width: 5, height: 8), Paint()..color = OpeningColors.ink);
+    canvas.restore();
+
+    final body = Path()..addRRect(RRect.fromRectAndRadius(const Rect.fromLTRB(-44, -74, 44, -30), const Radius.circular(20)));
+    final hump = Path()..addOval(Rect.fromCenter(center: const Offset(18, -70), width: 46, height: 22));
+    _paper(canvas, Path.combine(PathOperation.union, body, hump), OpeningColors.carabao);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(-4, -40), width: 60, height: 10), Paint()..color = OpeningColors.carabaoLight.withValues(alpha: .5));
+
+    // A garland of flowers at the neck, for the festival.
+    for (var i = 0; i < 5; i++) {
+      canvas.drawCircle(Offset(36 + i * 1.5, -66 + i * 7), 3.2, Paint()..color = i.isEven ? OpeningColors.flagRed : OpeningColors.sun);
+    }
+
+    // The head, nodding with each step.
+    final nod = walking ? math.sin(step * 2 + .6) * .06 : math.sin(t * 1.5) * .03;
+    canvas.save();
+    canvas.translate(46, -60);
+    canvas.rotate(nod);
+    final head = Path()
+      ..moveTo(-6, -10)
+      ..quadraticBezierTo(14, -16, 26, -2)
+      ..quadraticBezierTo(32, 10, 22, 16)
+      ..quadraticBezierTo(6, 18, -4, 8)
+      ..close();
+    _paper(canvas, head, OpeningColors.carabao);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(24, 8), width: 13, height: 11), Paint()..color = OpeningColors.carabaoLight);
+    canvas.drawCircle(const Offset(26, 7), 1.3, Paint()..color = OpeningColors.ink);
+    canvas.drawCircle(const Offset(10, -4), 1.8, Paint()..color = OpeningColors.ink);
+    canvas.drawOval(Rect.fromCenter(center: const Offset(-2, -6), width: 8, height: 4), Paint()..color = OpeningColors.carabao);
+    // The horns: two crescents swept back over the neck.
+    for (final (dx, alpha) in const [(4.0, .8), (0.0, 1.0)]) {
+      final horn = Path()
+        ..moveTo(dx + 2, -12)
+        ..quadraticBezierTo(dx - 4, -46, dx - 44, -36)
+        ..quadraticBezierTo(dx - 12, -34, dx + 10, -9)
+        ..close();
+      _paper(canvas, horn, OpeningColors.horn.withValues(alpha: alpha), lift: .5);
+    }
+    canvas.restore();
+    canvas.restore();
+  }
+
+  static Offset _bez(Offset a, Offset b, Offset c, Offset d, double u) {
+    final v = 1 - u;
+    return a * (v * v * v) + b * (3 * v * v * u) + c * (3 * v * u * u) + d * (u * u * u);
   }
 }
 
 // ---------------------------------------------------------------------------
-// Over the seal: its sweep of light and ripple rings, and the gold flare.
+// The rosette the seal lands on, and the confetti.
 
-class _LightPainter extends CustomPainter {
-  _LightPainter(this.t);
+class _RosettePainter extends CustomPainter {
+  _RosettePainter(this.t);
 
   final double t;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final seal = _SealGeom.at(t);
-    final k = _zoom(t);
+    final p = _oB(_seg(t, 3.0, 3.5));
+    if (p <= 0) return;
     canvas.save();
-    canvas.translate(_cx, _cy);
-    canvas.scale(k);
-    canvas.translate(-_cx, -_cy);
-    final centre = Offset(_cx, seal.y);
-    final r = seal.r;
+    canvas.translate(_sealC.dx, _sealC.dy + math.sin((t - 3.8) * 2.2) * 2.5 * _seg(t, 3.8, 4.3));
+    canvas.scale(p);
+    canvas.rotate((1 - _cl(p)) * -1.4);
 
-    final sw = _seg(t, 3.6, 4.15);
-    if (sw > 0 && sw < 1) {
-      canvas.save();
-      canvas.clipPath(Path()..addOval(Rect.fromCircle(center: centre, radius: r)));
-      final bx = _lerp(-1.4, 1.4, _ioC(sw)) * r;
-      canvas.drawRect(
-        Rect.fromCircle(center: centre, radius: r),
-        Paint()
-          ..blendMode = BlendMode.plus
-          ..shader = ui.Gradient.linear(
-            Offset(_cx + bx - 40, seal.y - 20),
-            Offset(_cx + bx + 40, seal.y + 20),
-            [_cloud(0), _cloud(.5), _cloud(0)],
-            const [0, .5, 1],
-          ),
-      );
-      canvas.restore();
-    }
-
-    for (final (start, blue) in const [(3.0, false), (3.16, true), (4.05, false)]) {
-      final p = _seg(t, start, start + 1.0);
-      if (p <= 0 || p >= 1) continue;
-      final late = start > 4;
-      final color = blue ? OpeningColors.blue : OpeningColors.cloud;
-      canvas.drawCircle(
-        centre,
-        r * (late ? 1 : seal.rr) + 70 * _oC(p),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6 * (1 - p) + .5
-          ..color = color.withValues(alpha: (1 - p) * (late ? .3 : .5)),
+    // A paper sunburst behind it, turning slowly.
+    const n = 24;
+    final burst = Paint()..color = OpeningColors.sunRay.withValues(alpha: .55);
+    for (var i = 0; i < n; i++) {
+      final a = i / n * math.pi * 2 + t * .12;
+      final len = i.isEven ? 168.0 : 146.0;
+      canvas.drawPath(
+        Path()
+          ..moveTo(math.cos(a - .06) * 110, math.sin(a - .06) * 110)
+          ..lineTo(math.cos(a) * len, math.sin(a) * len)
+          ..lineTo(math.cos(a + .06) * 110, math.sin(a + .06) * 110)
+          ..close(),
+        burst,
       );
     }
+
+    // The rosette: a scalloped paper medallion with a gold ring.
+    final rosette = Path();
+    for (var i = 0; i <= 336; i++) {
+      final a = i / 336 * math.pi * 2;
+      final r = 124 + 6 * math.cos(28 * a);
+      final q = Offset(math.cos(a) * r, math.sin(a) * r);
+      i == 0 ? rosette.moveTo(q.dx, q.dy) : rosette.lineTo(q.dx, q.dy);
+    }
+    rosette.close();
+    _paper(canvas, rosette, OpeningColors.paper, lift: 1.6);
+    canvas.drawCircle(Offset.zero, 112, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = OpeningColors.gold);
+    canvas.drawCircle(Offset.zero, 106, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = OpeningColors.mottoInk.withValues(alpha: .4));
     canvas.restore();
-
-    final p = _seg(t, 3.75, 4.35);
-    if (p > 0 && p < 1) {
-      final a = math.sin(math.pi * p);
-      canvas.save();
-      canvas.translate(_cx, 481);
-      canvas.scale(_oC(p) * 180, 7);
-      canvas.drawCircle(
-        Offset.zero,
-        1,
-        Paint()
-          ..shader = ui.Gradient.radial(Offset.zero, 1, [
-            OpeningColors.flareCore.withValues(alpha: .95 * a),
-            OpeningColors.gold.withValues(alpha: .85 * a),
-            OpeningColors.gold.withValues(alpha: .22 * a),
-            OpeningColors.gold.withValues(alpha: 0),
-          ], const [0, .15, .5, 1]),
-      );
-      canvas.restore();
-    }
   }
 
   @override
-  bool shouldRepaint(_LightPainter old) => old.t != t;
+  bool shouldRepaint(_RosettePainter old) => old.t != t;
 }
 
-/// The seal opens as a ripple: a wavering circle growing to its full size.
-class _RippleClipper extends CustomClipper<Path> {
-  _RippleClipper(this.rr, this.t);
+class _Piece {
+  const _Piece(this.vx, this.vy, this.spin, this.flutter, this.w, this.color);
+  final double vx, vy, spin, flutter, w;
+  final Color color;
+}
 
-  final double rr, t;
+final List<_Piece> _confetti = () {
+  final rnd = _Rnd();
+  return [
+    for (var i = 0; i < 48; i++)
+      () {
+        final a = -math.pi * (.08 + .84 * rnd.next());
+        final speed = 150 + rnd.next() * 170;
+        return _Piece(
+          math.cos(a) * speed,
+          math.sin(a) * speed,
+          (rnd.next() - .5) * 10,
+          6 + rnd.next() * 8,
+          3 + rnd.next() * 2.5,
+          _flagColors[i % 4],
+        );
+      }(),
+  ];
+}();
+
+class _ConfettiPainter extends CustomPainter {
+  _ConfettiPainter(this.t);
+
+  final double t;
+
+  static const _start = 3.5;
 
   @override
-  Path getClip(Size size) {
-    if (rr >= 1) return Path()..addRect((Offset.zero & size).inflate(size.width));
-    final c = size.center(Offset.zero), r = size.width / 2;
-    final path = Path();
-    for (var a = 0; a <= 72; a++) {
-      final th = a / 72 * math.pi * 2;
-      final rad = r * 1.02 * rr * (1 + .05 * (1 - rr) * math.sin(th * 7 + t * 9));
-      final p = c + Offset(math.cos(th), math.sin(th)) * rad;
-      a == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+  void paint(Canvas canvas, Size size) {
+    final a = t - _start;
+    final fade = 1 - _seg(t, 4.4, 4.9);
+    if (a <= 0 || fade <= 0) return;
+    for (final c in _confetti) {
+      // Thrown out, slowed by the air, falling.
+      final drag = (1 - math.exp(-2.2 * a)) / 2.2;
+      final pos = _sealC + Offset(c.vx * drag, c.vy * drag + 160 * a * a);
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(c.spin * a);
+      canvas.scale(math.cos(c.flutter * a), 1);
+      canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: c.w, height: c.w * 1.8), Paint()..color = _a(c.color, fade));
+      canvas.restore();
     }
-    return path..close();
   }
 
   @override
-  bool shouldReclip(_RippleClipper old) => old.rr != rr || old.t != t;
+  bool shouldRepaint(_ConfettiPainter old) => old.t != t;
 }

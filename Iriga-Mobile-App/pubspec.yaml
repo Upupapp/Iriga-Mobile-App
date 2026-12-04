@@ -230,10 +230,6 @@ flutter:
     - assets/images/Logo/OSCA-removebg-preview.png
     - assets/images/Logo/PDAO-removebg-preview.png
 
-  # The opening film's Lake Buhi (lib/screens/splash/opening_film.dart).
-  shaders:
-    - shaders/opening_sea.frag
-
   # Inter and Lora are bundled as variable fonts (single file, multiple
   # weight entries), matching resources/css/app.css in the Web Admin, which
   # pulls the same two families from Google Fonts (--font-sans / --font-display).

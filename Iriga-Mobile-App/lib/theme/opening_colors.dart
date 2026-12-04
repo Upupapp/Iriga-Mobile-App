@@ -2,69 +2,66 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// The opening film's illustration colours (lib/screens/splash/opening_film.dart),
-/// from the owner's "Iriga Opening Animation" design (2026-12-01).
+/// The opening film's illustration colours (lib/screens/splash/opening_film.dart):
+/// "Tinagba", a paper-cut pop-up of Iriga's harvest morning (2026-12-04).
 ///
-/// The film is drawn in the Iriga palette ([AppColors]: Iriga Navy, Iriga
-/// Blue, Sky Tint, Ribbon Yellow, Hill Green); these are only the extra
-/// shades its painted dawn, mountain, fish, rice, palm, water drop and light
-/// need. They belong to
-/// the artwork, not to the interface: never use them for UI.
+/// The film opens out of the launch screen's Iriga Navy and ends on the
+/// palette's gold; these are the paper stock its sky, Mount Iriga, Lake Buhi,
+/// rice terraces, carabao cart and bunting are cut from. They belong to the
+/// artwork, not to the interface: never use them for UI.
 class OpeningColors {
   OpeningColors._();
 
   // The palette's own colours, as the film names them.
   static const navy = AppColors.navy900;
-  static const cloud = AppColors.brand50;
-  static const blue = AppColors.brand400;
+  static const ink = AppColors.navy950;
   static const gold = AppColors.gold500;
-  static const green = AppColors.emerald500;
+  static const blue = AppColors.brand500;
 
-  /// The lake without shaders: the horizon's blue into the deep.
-  static const seaFallbackTop = Color(0xFF123F7A);
-  static const seaFallbackDeep = Color(0xFF061A3D);
+  // The morning sky, top to horizon, and the sun.
+  static const skyTop = Color(0xFF8CCBE6);
+  static const skyLow = Color(0xFFFFE6B8);
+  static const sun = Color(0xFFFFC53D);
+  static const sunRay = Color(0xFFFFD873);
 
-  /// The water drop's lit side.
-  static const dropLight = Color(0xFF78B4EB);
+  /// Paper: the cream of clouds, the rosette and the veil behind the name.
+  static const paper = Color(0xFFFFF7E6);
 
-  /// The gold flare's hot centre.
-  static const flareCore = Color(0xFFFFF3D6);
+  /// The soft shadow under every paper layer.
+  static const paperShadow = Color(0xFF3B2A12);
 
-  /// Shadows: under the seal, and behind the name and tagline.
-  static const shade = Color(0xFF020A1E);
-  static const textShade = Color(0xFF030E24);
+  // Mount Iriga, the ridge behind it and the hills before it.
+  static const ridgeFar = Color(0xFF8DB8A8);
+  static const mountain = Color(0xFF3F8F68);
+  static const crater = Color(0xFF6FB48A);
+  static const hillNear = Color(0xFF2E7352);
 
-  // Dawn over Lake Buhi: the sky warming from the horizon up.
-  static const dawnHigh = Color(0xFF6B4FA8);
-  static const dawnLow = Color(0xFFF59E5B);
+  // Lake Buhi and the sinarapan that leap from it.
+  static const lake = Color(0xFF4AA3C8);
+  static const lakeLight = Color(0xFF9AD3E8);
+  static const fish = Color(0xFFDDEBF2);
+  static const fishStripe = Color(0xFF5F8FAA);
 
-  // Mount Iriga: night blue at first light, green once the day is up, and
-  // the breach's inner face.
-  static const mountainNightTop = Color(0xFF173C7A);
-  static const mountainNightBase = Color(0xFF071A45);
-  static const mountainDayTop = Color(0xFF2F8A62);
-  static const mountainDayBase = Color(0xFF0F4A3A);
-  static const breachDay = Color(0xFF6E8A4A);
+  // The rice terraces, young green to ripe gold.
+  static const riceYoung = Color(0xFF86B84A);
+  static const riceRipe = Color(0xFFE8B638);
+  static const riceDeep = Color(0xFFCF9420);
+  static const riceNear = Color(0xFF5E9B3C);
+  static const riceStalk = Color(0xFF8A5E14);
 
-  /// A sinarapan's back, between its flashes.
-  static const fishBody = Color(0xFF9FC4E8);
+  // The Tinagba cart and its carabao.
+  static const carabao = Color(0xFF555A67);
+  static const carabaoLight = Color(0xFF7C8291);
+  static const horn = Color(0xFFEADFC8);
+  static const wood = Color(0xFF9C6A3A);
+  static const woodDark = Color(0xFF6E4622);
 
-  // Rice: leaves dark to light, the stem into the ripe head, the grains.
-  static const riceLeafDark = Color(0xFF0C5A3C);
-  static const riceLeafLight = Color(0xFF5FBF8F);
-  static const riceLeafEdge = Color(0xFFD2F5E1);
-  static const riceStemBase = Color(0xFF2F7F4F);
-  static const riceStemMid = Color(0xFF8FA94A);
-  static const riceHead = Color(0xFFC9A44A);
-  static const grainHusk = Color(0xFFB9822A);
-  static const grainShine = Color(0xFFFFE8AA);
+  // Bunting, confetti and the cart's flowers.
+  static const flagRed = Color(0xFFE0483E);
+  static const flagGold = Color(0xFFFFC53D);
+  static const flagBlue = Color(0xFF2F6FE0);
+  static const flagGreen = Color(0xFF3FA66B);
 
-  // Palm: the back frond in shade, the front one in light.
-  static const palmRachisShade = Color(0xFF0E5A3D);
-  static const palmRachisLight = Color(0xFF2A8A5C);
-  static const palmLeafShadeA = Color(0xFF0D5F40);
-  static const palmLeafShadeB = Color(0xFF0A4A33);
-  static const palmLeafLight = Color(0xFF2FA874);
-  static const palmEdgeShade = Color(0xFFAAE6C8);
-  static const palmEdgeLight = Color(0xFFD7FAE8);
+  /// The name's motto, in a gold dark enough to read on paper.
+  static const mottoInk = AppColors.amber700;
 }

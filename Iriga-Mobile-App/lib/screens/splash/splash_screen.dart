@@ -15,12 +15,13 @@ import 'opening_film.dart';
 /// once per phone, and never again after the first launch), and straight to
 /// [AuthGate] when someone is.
 ///
-/// It plays the [OpeningFilm] ("Sumagang", 2026-12-04), five seconds from a
-/// sunrise over Lake Buhi and Mount Iriga to the seal, the name and the
-/// city's motto, then holds the last frame for a moment. A tap anywhere
+/// It plays the [OpeningFilm] ("Tinagba", 2026-12-04), five seconds of a
+/// paper-cut pop-up of Iriga's harvest morning ending on the seal, the name
+/// and the city's motto, then holds the last frame for a moment. A tap anywhere
 /// skips to that last frame. Under reduce motion the last frame shows at once,
-/// briefly. The Android launch window is the same navy, so the hand-off from
-/// the system to this screen does not jump.
+/// briefly. The film opens on the Android launch window's navy, so the
+/// hand-off from the system to this screen does not jump; once its light
+/// morning sky is in, the status bar's icons turn dark.
 ///
 /// One [AnimationController] carries the whole film, its hold included, and
 /// the film reads its time from it. A raw `Timer` for the hold would not be
@@ -126,19 +127,19 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: AppColors.navy900,
-        body: Semantics(
-          label: '${OpeningFilm.title}. ${OpeningFilm.tagline}.',
-          hint: 'Tap to skip',
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _skip,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => OpeningFilm(time: _time),
+    return Scaffold(
+      backgroundColor: AppColors.navy900,
+      body: Semantics(
+        label: '${OpeningFilm.title}. ${OpeningFilm.tagline}.',
+        hint: 'Tap to skip',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _skip,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _time < OpeningFilm.lightFrom ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+              child: OpeningFilm(time: _time),
             ),
           ),
         ),
