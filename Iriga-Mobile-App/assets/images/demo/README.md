@@ -44,7 +44,5 @@ real person.
 
 | File | Used for |
 |---|---|
-| `../welcome/page_2_bg.jpg` | Welcome page 2: a resident sending a request from home, Mt. Iriga through the window |
-| `../welcome/page_3_bg.jpg` | Welcome page 3: responders guiding a family through a flooded street (Gemini 3.1 Flash Image) |
-| `../municipal_hall.jpg`, `../iriga_town_hall.jpg`, `../rectangle_cityhall.jpg`, `../welcome/page_1_bg.jpg` | The real Iriga City Hall: the owner's photo (2026-12-04), AI-enhanced in Canva (brighter, cleaner; the same building and sign). Sign-in, Home's directory card and welcome page 1 |
+| `../municipal_hall.jpg`, `../iriga_town_hall.jpg`, `../rectangle_cityhall.jpg` | The real Iriga City Hall: the owner's photo (2026-12-04), AI-enhanced in Canva (brighter, cleaner; the same building and sign). Sign-in and Home's directory card |
 | `../Perlita Profile.png`, `../Nicanor Sarmiento.png`, `../Anacleto Dimaculangan.png` | The three demo accounts' profile photos: synthetic faces, in place of the initials avatars `tool/demo_identity_art/generate.py` draws (rerunning it overwrites them) |

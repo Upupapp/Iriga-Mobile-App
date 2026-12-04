@@ -3,11 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../utils/iriga_seal.dart';
 
-/// The one tag the opening screen's seal and the welcome pages' seal share,
-/// so Flutter flies the first into the second as the screens change (owner,
-/// 2026-10-12: "the logo remains and morphs to the logo on the upper left").
-const irigaSealHeroTag = 'iriga-seal';
-
 /// The city seal, filling the whole circle it is given: no plate, no rim
 /// (owner, 2026-12-02: the white outline removed and the seal enlarged to the
 /// size the outlined badge had).
@@ -67,18 +62,4 @@ class SealBadge extends StatelessWidget {
       },
     );
   }
-}
-
-/// The seal in flight: its shadow fading from the opening screen's to none.
-Widget sealFlightShuttle(
-  BuildContext flightContext,
-  Animation<double> animation,
-  HeroFlightDirection direction,
-  BuildContext fromHeroContext,
-  BuildContext toHeroContext,
-) {
-  return AnimatedBuilder(
-    animation: animation,
-    builder: (context, _) => SealBadge(shadow: direction == HeroFlightDirection.push ? 1 - animation.value : animation.value),
-  );
 }

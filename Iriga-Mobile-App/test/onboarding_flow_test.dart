@@ -47,13 +47,13 @@ void _setPhoneViewport(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
-/// Swipes across the photograph, in steps, and settles. A swipe turns the
+/// Swipes across the picture, in steps, and settles. A swipe turns the
 /// page on release, as in the design: more than 48px across, and clearly more
 /// across than down.
 Future<void> _swipe(WidgetTester tester, {required double by}) async {
-  final photo = tester.getTopLeft(find.byKey(const Key('onboarding_photo')));
+  final photo = tester.getCenter(find.byKey(const Key('onboarding_stage')));
   final gesture = await tester.startGesture(
-    Offset(photo.dx + 195, photo.dy + 200),
+    photo,
   );
   const steps = 8;
   for (var i = 0; i < steps; i++) {
@@ -141,40 +141,48 @@ void main() {
   );
 
   testWidgets(
-    "Into the welcome pages, the opening screen's seal flies into the header's",
+    "Into the welcome pages, the film's seal turns and lands on the Digital ID card",
     (tester) async {
-      // Owner, 2026-10-12: "the logo remains and morphs to the logo on the
-      // upper left of the 1st onboarding screen".
+      // Owner, 2026-12-04: the opening film hands over to the welcome pages
+      // with the seal landing on page one's ID card.
       SharedPreferences.setMockInitialValues({});
       _setPhoneViewport(tester);
       await tester.pumpWidget(const IrigaMobileApp());
 
-      // The seals on screen, by size, frame by frame through the hand-off.
+      // The seal in flight, frame by frame: the one inside the welcome pages
+      // that still carries the film's label.
+      final flying = find.descendant(
+        of: find.byType(OnboardingScreen),
+        matching: find.byWidgetPredicate((w) => w is SealBadge && w.semanticLabel != null),
+      );
       final sizes = <double>[];
       final centres = <Offset>[];
-      for (var t = 0; t < 7500; t += 50) {
+      for (var t = 0; t < 8000; t += 50) {
         await tester.pump(const Duration(milliseconds: 50));
-        // A seal in flight ignores touches, and the two it flies between are
-        // held offstage meanwhile, so this finds the one actually drawn.
-        final shown = find.byType(SealBadge);
-        if (find.byType(OnboardingScreen).evaluate().isNotEmpty && shown.evaluate().length == 1) {
-          sizes.add(tester.getSize(shown).width);
-          centres.add(tester.getCenter(shown));
+        if (flying.evaluate().length == 1) {
+          sizes.add(tester.getSize(flying).height);
+          centres.add(tester.getCenter(flying));
         }
       }
       await tester.pumpAndSettle();
 
-      // In flight: one seal, between the two sizes, moving up and left.
-      final between = sizes.where((s) => s > 50 && s < 190).toList();
-      expect(between, isNotEmpty, reason: 'no frame showed the seal between its two sizes: $sizes');
+      // It starts at the film's size and shrinks as it flies up and left.
+      expect(sizes.length, greaterThan(3), reason: 'the hand-off was not seen: $sizes');
+      expect(sizes.first, greaterThan(150));
+      expect(sizes.last, lessThan(sizes.first / 2));
       expect(centres.first.dy, greaterThan(centres.last.dy));
       expect(centres.first.dx, greaterThan(centres.last.dx));
 
-      // Landed: the header's seal, 46 across, at the upper left.
-      final landed = tester.getRect(find.byType(SealBadge));
-      expect(landed.width, 46);
-      expect(landed.left, lessThan(60));
-      expect(landed.top, lessThan(100));
+      // Landed: gone, and the card wears the seal; the header has its own.
+      expect(flying, findsNothing);
+      expect(
+        find.descendant(of: find.byKey(const Key('onboarding_id_card')), matching: find.byType(SealBadge)),
+        findsOneWidget,
+      );
+      final header = tester.getRect(find.byType(SealBadge).first);
+      expect(header.width, 36);
+      expect(header.left, lessThan(60));
+      expect(header.top, lessThan(100));
     },
   );
 
@@ -298,9 +306,9 @@ void main() {
       _expectPage(0);
 
       // A drag released mid-way must settle somewhere valid rather than throw.
-      final photo = tester.getTopLeft(find.byKey(const Key('onboarding_photo')));
+      final photo = tester.getCenter(find.byKey(const Key('onboarding_stage')));
       final gesture = await tester.startGesture(
-        Offset(photo.dx + 195, photo.dy + 200),
+        photo,
       );
       for (var i = 0; i < 4; i++) {
         await gesture.moveBy(const Offset(-22, 0));
