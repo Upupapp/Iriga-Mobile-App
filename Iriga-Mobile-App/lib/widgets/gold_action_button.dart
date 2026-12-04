@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../utils/ambient_motion.dart';
 
 /// The opening screens' gold action (owner's design, 2026-10-12): a gold
@@ -86,16 +87,15 @@ class _GoldActionButtonState extends State<GoldActionButton> with SingleTickerPr
           child: Container(
             height: widget.height,
             decoration: ShapeDecoration(
-              shape: const StadiumBorder(),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [AppColors.gold300, AppColors.gold400],
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                side: const BorderSide(color: AppColors.gold500),
               ),
-              shadows: [BoxShadow(color: AppColors.navy950.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
+              color: AppColors.gold400,
+              shadows: [BoxShadow(color: AppColors.navy950.withValues(alpha: 0.20), blurRadius: 4, offset: const Offset(0, 2))],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(widget.height / 2),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: Material(
                 color: AppColors.clear,
                 child: InkWell(

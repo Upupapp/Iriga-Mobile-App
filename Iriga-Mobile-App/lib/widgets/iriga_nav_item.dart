@@ -20,13 +20,12 @@ class IrigaNavItem extends StatelessWidget {
 
   const IrigaNavItem({super.key, required this.item, required this.isActive, required this.onTap});
 
-  // 2026-10 refresh: the active tab is a gold bubble with a navy icon, and
-  // its label navy — the seal's colours, as on Home's primary actions.
+  // 2026-12 redesign (modern SaaS): the active tab is a soft brand-tint
+  // capsule with a navy filled icon and a navy label; the others are muted
+  // ink line icons (6.1:1 on white).
   static const Color _activeColor = AppColors.navy900;
-  static const Color _bubbleColor = AppColors.gold400;
-  // Navy, not slate (2026-10 refinement): quieter than the gold bubble, but
-  // plainly the app's own colour, and well past AA on the white pill.
-  static const Color _inactiveColor = AppColors.navy600;
+  static const Color _bubbleColor = AppColors.brand50;
+  static const Color _inactiveColor = AppColors.textMuted;
 
   /// The label's line height; [IrigaCurvedNavBar] uses it to place the
   /// capsule on the icon row.
@@ -89,8 +88,8 @@ class IrigaNavItem extends StatelessWidget {
                       fontSize: AppTextSize.fine,
                       height: labelLineHeight,
                       color: color,
-                      letterSpacing: -0.3,
-                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                      letterSpacing: -0.1,
+                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -103,8 +102,8 @@ class IrigaNavItem extends StatelessWidget {
   }
 }
 
-/// The travelling active marker over whichever slot is selected: a gold
-/// clay capsule inside the bar, around the icon. Once Servana's
+/// The travelling active marker over whichever slot is selected: a brand-
+/// tint capsule inside the bar, around the icon. Once Servana's
 /// `_ActiveBubble`, a ball floating above the bar.
 class IrigaActiveBubble extends StatelessWidget {
   final NavItemData item;
@@ -117,34 +116,11 @@ class IrigaActiveBubble extends StatelessWidget {
     return Container(
       width: IrigaNavMotion.bubbleDiameter,
       height: IrigaNavMotion.bubbleHeight,
-      // Clay (2026-10 design): a puffy gold capsule lit from the top-left —
-      // a gradient body, a soft highlight and a tight shadow, no glow.
+      // Flat (2026-12): a soft brand-tint capsule with a hairline edge.
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.full),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.gold300, IrigaNavItem._bubbleColor, AppColors.gold600],
-          stops: [0, 0.55, 1],
-        ),
-        boxShadow: [
-          BoxShadow(color: AppColors.navy900.withValues(alpha: 0.18), blurRadius: 4, offset: const Offset(0, 2)),
-        ],
-      ),
-      // The clay shading: a highlight pooled at the upper-left over an inner
-      // shade at the lower-right, so the capsule reads as raised.
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.full),
-        gradient: RadialGradient(
-          center: const Alignment(-0.40, -0.60),
-          radius: 1.4,
-          colors: [
-            AppColors.surface.withValues(alpha: 0.50),
-            AppColors.surface.withValues(alpha: 0),
-            AppColors.gold700.withValues(alpha: 0.22),
-          ],
-          stops: const [0, 0.45, 1],
-        ),
+        color: IrigaNavItem._bubbleColor,
+        border: Border.all(color: AppColors.brand100),
       ),
       child: Center(
         child: AnimatedSwitcher(
@@ -153,7 +129,7 @@ class IrigaActiveBubble extends StatelessWidget {
           child: Icon(
             item.filledIcon,
             key: ValueKey(item.label),
-            color: AppColors.navy950,
+            color: IrigaNavItem._activeColor,
             size: IrigaNavMotion.iconSize,
           ),
         ),

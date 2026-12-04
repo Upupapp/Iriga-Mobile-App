@@ -20,7 +20,7 @@ Enforced by `test/design_standard_test.dart` (contrast, scales, touch targets) a
    flood. Every screen answers "what is this, what's its status, what do I do next" before
    anything else.
 2. **One primary action per screen.** The most important thing to do is the one filled
-   brand-blue button. Everything else is secondary, ghost, or a text link.
+   Ribbon Yellow button (`AppButton` primary). Everything else is secondary, ghost, or a text link.
 3. **Status is sacred.** Status labels and colours come only from `AppStatus`. They are the
    web's 17 badge states and are never invented, renamed or recoloured locally.
 4. **Readable by everyone.** WCAG AA contrast, 44 pt touch targets, text that survives 200%
@@ -188,14 +188,14 @@ kept only for existing call sites.
 
 ## 5. Shape, elevation, sizing
 
-**Radius** (`AppRadius`): `sm 8` chips, thumbnails · `md 12` icon chips, tiles ·
-`lg 16` inputs · `xl 20` cards · 28 dialogs, sheets, wizard cards and hero panels ·
-`full` buttons, pills, badges, avatars. Off-scale radii round to the nearest step.
+**Radius** (`AppRadius`): `sm 8` chips, thumbnails, inline keys · `md 12` buttons, inputs,
+icon tiles, toolbar icon buttons · `lg 16` cards · `xl 20` dialogs and bottom sheets ·
+`full` pills, badges, avatars and the floating nav. Off-scale radii round to the nearest step.
 
-**Elevation:** cards carry the glass glow (`GlassSurface.shadow`, a soft blue-tinted shadow);
-`AppShadows.float` is for floating panels. Buttons carry one tight neutral shadow and never
-a glow (no coloured halo, no white highlight; owner, 2026-10-09). Clay objects carry their own
-drop shadow. No other shadows.
+**Elevation** (2026-12): one level for every surface — a 1px `slate200` hairline plus a tight,
+low shadow (`GlassSurface.shadow`: navy at 4% / 1px and 5% / 12px). `AppShadows.float` is for
+floating things only (the nav pill, the "+" and dialogs). Buttons carry a 1px hairline shadow
+and never a glow. No other shadows.
 
 **Sizing** (`AppSizes`, web `--size-*`):
 - **Touch targets:** every tappable thing is at least **44 × 44**. Pad a small icon's hit area
@@ -206,56 +206,61 @@ drop shadow. No other shadows.
   56 empty states and confirmations.
 - **Avatars:** 32 / 40 / 56.
 
-**Icon style:** feature and service icons are **clay** (`ClayIcon`, see §5.1). Material
-**outlined** icons stay for navigation, list leading icons and controls; **rounded filled** for
-the selected state and inside filled buttons. Don't mix styles within one row.
+**Icon style:** Material **outlined / rounded line** icons everywhere. Feature and service
+icons sit in a tinted icon tile (`ClayTile` + `ClayIcon`, see §5.1); **filled** only for the
+selected nav tab and inside filled buttons. Don't mix styles within one row.
 
-### 5.1 Clay, glass, neumorphism (2026-10)
+### 5.1 Modern SaaS (2026-12, replaces "Clay, glass, neumorphism")
 
-The visual system mixes three techniques, each for one job. All of it is painted in code from
-the palette (`lib/widgets/iriga_art.dart`); no colour outside `AppColors`, no image asset.
+Owner, 2026-12-04: redesign the whole app with modern SaaS techniques, keeping every function.
+The look moved from clay and glass to the flat, quiet surfaces of current SaaS products. The
+primitives in `lib/widgets/iriga_art.dart` keep their names, so every screen picked it up
+without a call-site change; read them as below.
 
-- **Navy = identity and structure. Gold = action and selection. Frosted white = content.
-  Soft shadow = depth. Clay = personality.**
-- **The material hierarchy (refined 2026-10-08).** Every screen reads as five distinct levels:
-  quiet background → primary surface (glass card) → secondary surface → interactive element →
-  primary action. They must never share one colour, transparency and shadow.
-  - **Background — quiet.** `SoftBackdropPainter` is solid `slate100` with a breath of `brand50`
-    at the top. No colour blobs behind content. Strong gradients live only in branded focal
-    areas: splash, onboarding, sign-in scene, the Home hero, banners, `NavyBand`, the profile
-    header, KPI tiles.
-  - **Clean card — the default.** `GlassSurface` / `AppCard` is near-opaque white (≈0.95)
-    fading to `brand50`, with a soft upper-left sheen (no glare band), a lit rim and a clear
-    soft navy shadow. Most cards, forms, lists, Balita posts (`frosted`) and Emergency alerts.
-  - **Glass — selected elevated surfaces only.** `GlassSurface.glass` / `AppCard(glass: true)`:
-    ≈0.88 white, a brighter pooled highlight, a white rim and a slightly deeper shadow; `blur`
-    only where something sits behind it. Used for: the Resident Profile card, Home's quick
-    actions (glass card + clay icons, the app's signature pairing), event cards, notification
-    cards, the verification panel, dialogs, the floating nav (≈0.88 with blur) and the hero
-    search bar (`GlassPanel(dark: true)`). Never on every card; never on Emergency's alert.
-    A status tone tints a card (`tint`, `tintEnd`, `rim`) but never replaces its words. If
-    glass hurts readability, reduce the glass, never the text contrast.
-  - **One technique per component:** cards = glass or clean, icons = clay, controls =
-    neumorphic or solid, heroes and banners = gradient (opaque, never glass).
-- **Claymorphism — accents.** `ClayIcon` glyphs (document, heart, folder, pin, megaphone,
-  building, shield, bell, check, warning, info, error, camera, box, search, person, calendar)
-  on `ClayTile` (opaque, inflated: pooled highlight, inner shade, contact + lift shadows;
-  `warm: true` for Home's quick actions, a gold inner shade), `ClayBadge` status balls, the
-  gold active nav bubble and the navy "+" (both shaded as raised balls), `SuccessIllustration`,
-  the opening scene (`IrigaScenePainter`, `paintMunicipalHall`). Clay marks what matters; it
-  is not on every element.
-- **Neumorphism — controls, subtly.** Fields are soft sunken wells with a `slate300` hairline at
-  rest, gold when focused (theme `inputDecorationTheme`, `NeuWell`); `SegmentedTabs` is a well
-  with a raised pill; buttons are gently raised and press in (`AppButton`). Never a whole screen
-  or a card.
-- **Selection:** a period or filter switch shows the chosen option as a raised navy pill with
-  white text and a gold dot (Events' Upcoming/Past); the nav marks the active tab with the raised
-  gold bubble; inactive nav icons are navy.
-- **Forms:** the wizard pattern — navy `NavyBand` header with the numbered stepper (current
-  step gold, done steps checked), the form on a glass card (`wizardCardPadding`), pill buttons.
-- **States:** empty = `EmptyState` with a clay illustration and the next action; error =
-  `ClayBadge(error)` + plain words + Try again; loading = `IrigaLoader`; success =
-  `SuccessIllustration`.
+**Home is the exception (owner, 2026-12-04).** Home keeps its 2026-10 clay and glass look: the
+navy wave hero, the glossy 3D shortcuts and the frosted panels. It draws them with the
+`Classic*` primitives in `lib/widgets/iriga_art_classic.dart` (the originals, renamed). Use
+those on Home only; every other screen uses the flat primitives below.
+
+- **Navy = identity and structure. Ribbon Yellow = the one main action. Brand blue = focus,
+  links, selection. White = content. Status hues = status.** Nothing is coloured for decoration.
+- **The canvas is quiet.** `SoftBackdropPainter` paints flat `AppColors.background` (Mist). No
+  wash, no blobs. Colour blocks live only in brand moments: splash, onboarding, sign-in, the
+  Home summary card, banners, `NavyBand`, the profile and drawer headers, the Digital ID.
+- **Surfaces are flat.** `GlassSurface` / `AppCard` (and its `.glass` / `.frosted` names) is
+  solid white, a 1px `slate200` hairline, the one low shadow, radius 16. A status tone washes a
+  card (`tint`, a 50-step shade, laid at 70%) and tints its edge (`rim`, at 35%); it never
+  replaces its words. `GlassPanel` is a white panel, or a translucent sheet on navy (`dark`).
+- **Grouped lists.** Related rows sit in one card divided by `slate100` hairlines (Home's
+  Active Requests and Latest Updates) rather than a stack of separate cards.
+- **Icon tiles.** `ClayIcon` is a line icon on a soft tint of its glyph's tone (`GlyphTone`:
+  brand, navy, green for Tulong and success, gold for documents, amber for advisories and
+  warnings, red for emergency and errors, slate for empty). Inside a `ClayTile` it fills the
+  tile as a rounded square; alone (`ClayBadge`) it is a round chip.
+- **Controls.** Buttons are flat, radius 12: primary/gold is solid `gold400` with a `gold500`
+  edge and navy text; navy is solid `navy900`; secondary is white with a `slate300` edge; danger
+  is solid `rose600`. Pressed, a button settles 2% and darkens a shade. Fields (`NeuWell`, the
+  theme's `inputDecorationTheme`) are white with a `slate300` edge; focused, a `brand500` edge
+  and a 3px soft brand ring — the SaaS focus ring. Switches, checkboxes, radios and sliders are
+  brand blue when on.
+- **Toolbars.** Icon buttons on the canvas are outlined squares (white, `slate200`, radius 12),
+  as Home's menu and bell. Search is a command bar: a white field-shaped button with a filter
+  key on the right.
+- **KPIs.** Figures are big tabular numbers with a small icon and a muted label (Home's navy
+  summary card); a completeness figure carries a thin progress bar.
+- **Navigation.** The floating nav is a solid white pill with a hairline and one soft lift; the
+  active tab is a `brand50` capsule with a navy filled icon; inactive icons are `textMuted`. The
+  "+" is a flat navy disc in a white ring with a gold plus.
+- **Selection:** a period or filter switch shows the chosen option as a solid navy pill with
+  white text (Events' Upcoming/Past); `SegmentedTabs` raises a white pill in a slate track.
+- **Forms:** the wizard pattern — flat navy `NavyBand` header with the numbered stepper, the
+  form on a white card (`wizardCardPadding`), radius-12 buttons.
+- **States:** empty = `EmptyState` with an icon tile and the next action; skeletons shimmer in
+  slate; error = `ClayBadge(error)` + plain words + Try again; loading = `IrigaLoader` (a slim
+  brand spinner); success = `SuccessIllustration` (a green check in soft rings).
+- **Celebrations keep their art.** The status pop-ups, birthday and occasion greetings, the
+  opening film and `IrigaScenePainter` are moments, not working surfaces, and keep their
+  illustrated style.
 
 ---
 
@@ -265,14 +270,14 @@ Use the shared widget; never restyle a raw Material widget on a screen.
 
 | Need | Widget | Rules |
 |---|---|---|
-| Buttons | `AppButton` | **primary** (gold, navy text) once per screen · **navy** for a strong secondary · **secondary** (outline: light, navy edge) for alternatives such as Back · **ghost** for low-emphasis · **danger** for destructive and emergency. A module accent (Tulong purple) may override primary. Labels are verbs ("Submit request"). Use `loading:` instead of disabling during a call |
-| Cards | `AppCard` | Glass (`GlassSurface`). Pass `onTap` for tappable cards (ink + semantics), `tint` for a status tone. Don't nest cards |
+| Buttons | `AppButton` | **primary** (gold, navy text) once per screen · **navy** for a strong secondary · **secondary** (outline: white, slate edge) for alternatives such as Back · **ghost** for low-emphasis · **danger** for destructive and emergency. A module accent (Tulong purple) may override primary. Labels are verbs ("Submit request"). Use `loading:` instead of disabling during a call |
+| Cards | `AppCard` | Flat white, hairline, radius 16 (`GlassSurface`). Pass `onTap` for tappable cards (ink + semantics), `tint` for a status tone. Don't nest cards; group related rows in one card |
 | Text input | `AppTextField`, `AppDateField` | Always a visible label; hint text is an example, not the label. Errors in `danger` below the field, in words that say how to fix it |
 | Status | `StatusChip` | Only via `AppStatus`. Never a coloured `Text` |
 | Tabs | `SegmentedTabs` | 2–4 options, short labels |
 | Section heading | `SectionHeader` | `eyebrow` or `sectionTitle`, optional trailing action |
 | Loading / error / retry | `AsyncStateView` | Every network-backed screen. Error text comes from the server's bilingual message |
-| Empty | `EmptyState` | Clay illustration (`glyph`, or chosen from `icon`), title, one sentence, and the next action where there is one |
+| Empty | `EmptyState` | Icon tile (`glyph`, or chosen from `icon`), title, one sentence, and the next action where there is one |
 | Confirm / info | `AppDialogs.confirm` / `.info` | Destructive confirms name the thing ("Delete this draft?") |
 | Toast | `AppDialogs.toast` | Short outcomes only; never the only record of an error that needs action |
 | Upload | `RequirementUploader` | Shows file name, type and a remove action |

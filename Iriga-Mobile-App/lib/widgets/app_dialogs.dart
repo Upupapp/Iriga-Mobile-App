@@ -112,20 +112,16 @@ class AppDialogs {
   }
 }
 
-/// The dialog and sheet surface: a glass pane over the dimmed page — white
-/// at the lit top-left, a touch translucent toward a breath of blue, a bright
-/// rim and a soft navy shadow. Opaque enough that nothing behind competes
-/// with the message.
+/// The dialog and sheet surface (2026-12): solid white, a slate hairline,
+/// rounded 20 and one deep soft shadow over the dimmed page.
 final _surface = BoxDecoration(
-  borderRadius: BorderRadius.circular(28),
-  gradient: LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [AppColors.surface, AppColors.surface.withValues(alpha: 0.95), AppColors.brand50.withValues(alpha: 0.92)],
-    stops: const [0, 0.45, 1],
-  ),
-  border: Border.all(color: AppColors.surface, width: 1.4),
-  boxShadow: [BoxShadow(color: AppColors.navy900.withValues(alpha: 0.18), blurRadius: 30, offset: const Offset(0, 12))],
+  borderRadius: BorderRadius.circular(AppRadius.xl),
+  color: AppColors.surface,
+  border: Border.all(color: AppColors.slate200),
+  boxShadow: [
+    BoxShadow(color: AppColors.navy900.withValues(alpha: 0.16), blurRadius: 32, offset: const Offset(0, 16), spreadRadius: -8),
+    BoxShadow(color: AppColors.navy900.withValues(alpha: 0.04), blurRadius: 2, offset: const Offset(0, 1)),
+  ],
 );
 
 /// A clay badge beside the title: what kind of message this is.

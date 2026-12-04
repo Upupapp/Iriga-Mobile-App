@@ -330,15 +330,9 @@ class _PeriodPill extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         decoration: ShapeDecoration(
-          shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.navy800 : AppColors.slate200)),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: selected ? const [AppColors.navy700, AppColors.navy900] : const [AppColors.surface, AppColors.surface],
-          ),
-          shadows: selected
-              ? [BoxShadow(color: AppColors.navy900.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 5), spreadRadius: -3)]
-              : [BoxShadow(color: AppColors.navy900.withValues(alpha: 0.05), blurRadius: 3, offset: const Offset(0, 1))],
+          shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.navy900 : AppColors.slate200)),
+          color: selected ? AppColors.navy900 : AppColors.surface,
+          shadows: [BoxShadow(color: AppColors.navy900.withValues(alpha: 0.05), blurRadius: 2, offset: const Offset(0, 1))],
         ),
         child: Material(
           type: MaterialType.transparency,

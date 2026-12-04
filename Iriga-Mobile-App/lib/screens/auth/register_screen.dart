@@ -969,8 +969,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(colors: [AppColors.gold300, AppColors.gold500]),
-              boxShadow: [BoxShadow(color: AppColors.gold400.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
+              color: AppColors.surface,
+              border: Border.all(color: AppColors.brand200, width: 2),
             ),
             child: ClipOval(
               child: Container(

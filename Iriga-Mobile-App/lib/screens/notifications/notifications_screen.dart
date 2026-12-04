@@ -462,7 +462,7 @@ class _NotificationTile extends StatelessWidget {
       child: AppCard(
         glass: true,
         // Unread: blue-tinted, as on the website; read: plain.
-        tint: unread ? AppColors.brand100 : AppColors.surface,
+        tint: unread ? AppColors.brand50 : null,
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.xs, AppSpacing.lg),
         onTap: () {
           context.read<NotificationsService>().markRead(n.id);
@@ -471,22 +471,13 @@ class _NotificationTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // A clay ball in the notification's tone (2026-10 design).
+            // A flat chip in the notification's tone (2026-12 design).
             Container(
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: n.kind.clay),
-                boxShadow: [BoxShadow(color: n.kind.clay.last.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
-              ),
-              foregroundDecoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  center: const Alignment(-0.45, -0.55),
-                  radius: 0.7,
-                  colors: [AppColors.surface.withValues(alpha: 0.40), AppColors.surface.withValues(alpha: 0)],
-                ),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                color: n.kind.clay.last,
               ),
               child: Icon(n.icon, size: 19, color: n.kind.onClay),
             ),

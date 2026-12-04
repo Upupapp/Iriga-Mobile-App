@@ -103,12 +103,12 @@ class _ActiveAlertsCardState extends State<ActiveAlertsCard> {
               // alert stands out without breaking the page's look.
               child: Material(
                 color: AppColors.clear,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   onTap: widget.onOpen,
                   child: GlassSurface(
-                    radius: AppRadius.xl,
+                    radius: AppRadius.lg,
                     tint: AppColors.rose50,
                     tintEnd: AppColors.rose50,
                     rim: AppColors.rose500,
@@ -158,23 +158,10 @@ class _AlertBadge extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.rose500, AppColors.rose700],
-        ),
-        boxShadow: [BoxShadow(color: AppColors.rose600.withValues(alpha: 0.40), blurRadius: 12, offset: const Offset(0, 5))],
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        color: AppColors.rose600,
       ),
-      foregroundDecoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          center: const Alignment(-0.45, -0.55),
-          radius: 0.7,
-          colors: [AppColors.surface.withValues(alpha: 0.40), AppColors.surface.withValues(alpha: 0)],
-        ),
-      ),
-      child: const Icon(Icons.campaign_rounded, color: AppColors.surface, size: 22),
+      child: const Icon(Icons.campaign_outlined, color: AppColors.surface, size: 22),
     );
   }
 }

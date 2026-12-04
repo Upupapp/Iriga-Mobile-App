@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_colors.dart';
@@ -77,7 +75,7 @@ class IrigaCurvedNavBar extends StatelessWidget {
   static const Color _border = AppColors.slate200;
   // Was a raw 0x1A0B1B4A literal commented "navy900 @ 10%" — but 0B1B4A is not
   // navy900 (0B1730). Now actually derived from the token. See AppElevation.
-  static final Color _shadow = AppElevation.navbarShadow.withValues(alpha: 0.18);
+  static final Color _shadow = AppElevation.navbarShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -112,19 +110,10 @@ class IrigaCurvedNavBar extends StatelessWidget {
                     duration: IrigaNavMotion.selectionFor(context),
                     curve: IrigaNavMotion.selectionCurve,
                     builder: (context, x, _) {
-                      // Frosted glass (2026-10 design): what scrolls behind
-                      // the pill is blurred, clipped to the pill itself, and
-                      // the painter lays the translucent glass over it.
+                      // Solid white pill (2026-12 redesign): no blur needed.
                       return Stack(
                         fit: StackFit.expand,
                         children: [
-                          ClipPath(
-                            clipper: IrigaNavPillClipper(bottomInset: bottomInset),
-                            child: BackdropFilter(
-                              filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                              child: const SizedBox.expand(),
-                            ),
-                          ),
                           CustomPaint(
                             key: const ValueKey('nav-bar-shape'),
                             painter: IrigaCurvedNavPainter(
