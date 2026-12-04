@@ -630,25 +630,48 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             barangay: context.read<CitizenSessionService>().account?.barangay ?? '',
           ),
         ],
-        // To print, save or send, as on the website (parity, 2026-10-15).
+        // To print, save or send, as on the website (parity, 2026-10-15),
+        // with booking among them as an equal, full-width button (UI audit,
+        // 2026-12-04): it used to sit alone below as a bare link, lopsided
+        // against the outlined slip button. Side by side, its label was cut.
         if (usesMilestones) ...[
           const SizedBox(height: AppSpacing.lg),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => _sheet(request, RequestSheet.slip),
-                icon: const Icon(Icons.print_outlined, size: 18),
-                label: Text(tr('Print request slip')),
-              ),
-              if (RequestSheets.noticeReady(request))
+          Builder(
+            builder: (context) {
+              final actions = <Widget>[
                 OutlinedButton.icon(
-                  onPressed: () => _sheet(request, RequestSheet.notice),
-                  icon: const Icon(Icons.task_alt_rounded, size: 18),
-                  label: Text(tr('Approval notice')),
+                  onPressed: () => _sheet(request, RequestSheet.slip),
+                  icon: const Icon(Icons.print_outlined, size: 18),
+                  label: Text(tr('Print request slip')),
                 ),
-            ],
+                if (RequestSheets.noticeReady(request))
+                  OutlinedButton.icon(
+                    onPressed: () => _sheet(request, RequestSheet.notice),
+                    icon: const Icon(Icons.task_alt_rounded, size: 18),
+                    label: Text(tr('Approval notice')),
+                  ),
+                // Any active request can book a visit, as on the website: the
+                // office and purpose come filled in (parity check, 2026-10-26).
+                if (request.pickup == null &&
+                    !const {'Rejected', 'Cancelled', 'Released', 'Completed', 'Archived'}.contains(request.status))
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => BookAppointmentScreen(requestRef: request.referenceNumber)),
+                    ),
+                    icon: const Icon(Icons.event_available_outlined, size: 18),
+                    label: Text(tr('Book an appointment')),
+                  ),
+              ];
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < actions.length; i++) ...[
+                    if (i > 0) const SizedBox(height: AppSpacing.sm),
+                    actions[i],
+                  ],
+                ],
+              );
+            },
           ),
         ],
         // Approved: the document itself, as the website's Document Ready card
@@ -672,22 +695,6 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             ),
           ),
         ],
-        // Any active request can book a visit, as on the website (it was only
-        // offered once ready to claim): the office and purpose come filled in
-        // (parity check, 2026-10-26).
-        if (usesMilestones &&
-            request.pickup == null &&
-            !const {'Rejected', 'Cancelled', 'Released', 'Completed', 'Archived'}.contains(request.status))
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => BookAppointmentScreen(requestRef: request.referenceNumber)),
-              ),
-              icon: const Icon(Icons.event_available_outlined, size: 18),
-              label: Text(tr('Book an appointment')),
-            ),
-          ),
         // Issued: control number, verification QR and the signed copy (2026-10-15).
         if (request.issuedDocuments.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),

@@ -13,6 +13,7 @@ import '../../widgets/app_card.dart';
 import '../../theme/app_typography.dart';
 
 import '../../l10n/tr.dart';
+
 /// Basic account preferences. Kept intentionally small — matches what a
 /// citizen actually needs, not a copy of the Web Admin's admin-facing
 /// Settings module (General/Branding/Audit Logs are admin-only concerns
@@ -117,8 +118,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               builder: (context, filipino, _) => Wrap(
                 spacing: AppSpacing.sm,
                 children: [
-                  _ChannelChip(label: 'English', selected: !filipino, onSelected: (_) => MessageLanguage.set(filipino: false)),
-                  _ChannelChip(label: 'Filipino', selected: filipino, onSelected: (_) => MessageLanguage.set(filipino: true)),
+                  _ChannelChip(
+                    label: 'English',
+                    selected: !filipino,
+                    onSelected: (_) => MessageLanguage.set(filipino: false),
+                  ),
+                  _ChannelChip(
+                    label: 'Filipino',
+                    selected: filipino,
+                    onSelected: (_) => MessageLanguage.set(filipino: true),
+                  ),
                 ],
               ),
             ),
@@ -147,11 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   open: () => const PrivacyPolicyScreen(),
                 ),
                 const Divider(height: 1, indent: AppSpacing.lg, endIndent: AppSpacing.lg),
-                _LinkTile(
-                  icon: Icons.gavel_outlined,
-                  label: 'Terms and Conditions',
-                  open: () => const TermsScreen(),
-                ),
+                _LinkTile(icon: Icons.gavel_outlined, label: 'Terms and Conditions', open: () => const TermsScreen()),
               ],
             ),
           ),
@@ -229,6 +234,32 @@ class _PreferenceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = MessageLanguage.pick(fil: preference.labelFil, en: preference.labelEn) ?? preference.labelEn;
+    if (!NotificationPreferencesService.smsAvailable) {
+      // Email is the only channel to choose until texts arrive (UI audit,
+      // 2026-12-04): a greyed "Text (SMS): coming soon" chip on every row
+      // repeated one fact six times, in text too faint to read. The note
+      // under the card says it once.
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(fontSize: AppTextSize.body, fontWeight: FontWeight.w500),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            _ChannelChip(
+              label: 'Email',
+              selected: preference.email,
+              onSelected: saving ? null : (v) => onChanged(preference.copyWith(email: v)),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
       child: Column(
@@ -236,7 +267,7 @@ class _PreferenceRow extends StatelessWidget {
         children: [
           // The server's own Filipino label when Filipino is chosen.
           Text(
-            MessageLanguage.pick(fil: preference.labelFil, en: preference.labelEn) ?? preference.labelEn,
+            label,
             style: const TextStyle(fontSize: AppTextSize.body, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -244,11 +275,9 @@ class _PreferenceRow extends StatelessWidget {
             spacing: AppSpacing.sm,
             children: [
               _ChannelChip(
-                label: NotificationPreferencesService.smsAvailable ? 'Text (SMS)' : 'Text (SMS): coming soon',
+                label: 'Text (SMS)',
                 selected: preference.sms,
-                onSelected: saving || !NotificationPreferencesService.smsAvailable
-                    ? null
-                    : (v) => onChanged(preference.copyWith(sms: v)),
+                onSelected: saving ? null : (v) => onChanged(preference.copyWith(sms: v)),
               ),
               _ChannelChip(
                 label: 'Email',

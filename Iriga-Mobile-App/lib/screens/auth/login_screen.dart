@@ -585,10 +585,16 @@ class _DemoButton extends StatelessWidget {
               children: [
                 Text(
                   'Try the demo account',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.signInBody.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                 ),
+                // One line that fits the pill (UI audit, 2026-12-04): the
+                // longer sentence wrapped onto the button's own outline.
                 Text(
-                  'See the app as a verified Iriga resident.',
+                  'Explore as a verified resident',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontFamily: AppTypography.sans, fontSize: AppTextSize.helper, fontWeight: FontWeight.w500)
                       .copyWith(color: AppColors.slate300),
                 ),

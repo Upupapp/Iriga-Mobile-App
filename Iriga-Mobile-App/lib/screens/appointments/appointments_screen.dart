@@ -229,22 +229,15 @@ class _AppointmentCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // The status beside the office only; the time gets the card's full
+          // width under them (UI audit, 2026-12-04: squeezed beside the chip,
+          // "9:00 AM - 9:30 AM" broke before its last "AM"). Each detail has
+          // its icon, and the two references share a line.
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(a.place ?? 'Office', style: AppTypography.cardHeading),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      a.when ?? shortDate(a.date),
-                      style: AppTypography.bodyText.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
+              Expanded(child: Text(a.place ?? 'Office', style: AppTypography.cardHeading)),
+              const SizedBox(width: AppSpacing.sm),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                 decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.full)),
@@ -252,12 +245,25 @@ class _AppointmentCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          if (a.schedule != null) Text(a.schedule!, style: AppTypography.helper),
-          if (a.location != null) Text(a.location!, style: AppTypography.helper),
-          if (a.purpose != null) Text('Purpose: ${a.purpose}', style: AppTypography.helper),
-          if (a.requestRef != null) Text('For request ${a.requestRef}', style: AppTypography.helper),
-          Text('Reference ${a.ref}', style: AppTypography.helper),
+          const SizedBox(height: AppSpacing.xs),
+          _Detail(
+            icon: Icons.schedule_rounded,
+            text: a.when ?? shortDate(a.date),
+            style: AppTypography.bodyText.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          ),
+          if (a.schedule != null) _Detail(icon: Icons.category_outlined, text: a.schedule!),
+          if (a.location != null) _Detail(icon: Icons.place_outlined, text: a.location!),
+          if (a.purpose != null) _Detail(icon: Icons.notes_rounded, text: 'Purpose: ${a.purpose}'),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: 2,
+            children: [
+              if (a.requestRef != null)
+                Text('For request ${a.requestRef}', style: AppTypography.caption.copyWith(color: AppColors.textMuted)),
+              Text('Reference ${a.ref}', style: AppTypography.caption.copyWith(color: AppColors.textMuted)),
+            ],
+          ),
           if (a.status == 'Cancelled' && a.cancelReason != null)
             Text('Cancelled: ${a.cancelReason}', style: AppTypography.helper.copyWith(color: AppColors.rose700)),
           if (a.upcoming || onCancel != null || busy) ...[
@@ -298,6 +304,33 @@ class _AppointmentCard extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One line of an appointment's details, with its icon.
+class _Detail extends StatelessWidget {
+  const _Detail({required this.icon, required this.text, this.style});
+
+  final IconData icon;
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, size: 16, color: AppColors.textMuted),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(text, style: style ?? AppTypography.helper)),
         ],
       ),
     );
@@ -368,15 +401,16 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
       _purpose.text = 'About my request $ref (${request.typeName})';
     }
     final key = request.serviceKey;
-    final match = schedules.where((s) => key != null && s.serviceKey == key).followedBy(
-          schedules.where((s) => s.office != null && s.office == request.office),
-        );
+    final match = schedules
+        .where((s) => key != null && s.serviceKey == key)
+        .followedBy(schedules.where((s) => s.office != null && s.office == request.office));
     if (match.isNotEmpty) {
       _pickSchedule(match.first);
     } else {
       setState(() => _hint = 'No office schedule is open for request $ref yet. You can choose another office below.');
     }
   }
+
   String? _error;
   Appointment? _booked;
 

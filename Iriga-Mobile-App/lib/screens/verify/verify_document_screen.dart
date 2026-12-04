@@ -206,29 +206,52 @@ class _VerifyDocumentScreenState extends State<VerifyDocumentScreen> {
             style: AppTypography.helper,
           ),
           const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: 'Scan the QR code',
-            icon: Icons.qr_code_scanner_rounded,
-            fullWidth: true,
-            onPressed: _checking ? null : _scan,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          TextField(
-            controller: _code,
-            textInputAction: TextInputAction.search,
-            onSubmitted: (_) => _check(),
-            decoration: InputDecoration(
-              labelText: tr('Verification code or control number'),
-              hintText: 'e.g. ABCD-EFGH-JKLM',
+          // The two ways in, in one card with an "or" between them (UI audit,
+          // 2026-12-04): Check was a white outlined bar that read as a second
+          // text field, and the page ended in empty space.
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppButton(
+                  label: 'Scan the QR code',
+                  icon: Icons.qr_code_scanner_rounded,
+                  fullWidth: true,
+                  onPressed: _checking ? null : _scan,
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Row(
+                    children: [
+                      Expanded(child: Divider(color: AppColors.slate200)),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                        child: Text('or type the code', style: AppTypography.helper),
+                      ),
+                      Expanded(child: Divider(color: AppColors.slate200)),
+                    ],
+                  ),
+                ),
+                TextField(
+                  controller: _code,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _check(),
+                  decoration: InputDecoration(
+                    labelText: tr('Verification code or control number'),
+                    hintText: 'e.g. ABCD-EFGH-JKLM',
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: 'Check',
+                  icon: Icons.search_rounded,
+                  variant: AppButtonVariant.navy,
+                  fullWidth: true,
+                  loading: _checking,
+                  onPressed: _checking ? null : _check,
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: 'Check',
-            variant: AppButtonVariant.secondary,
-            fullWidth: true,
-            loading: _checking,
-            onPressed: _checking ? null : _check,
           ),
           if (_problem != null) ...[
             const SizedBox(height: AppSpacing.lg),
@@ -238,8 +261,60 @@ class _VerifyDocumentScreenState extends State<VerifyDocumentScreen> {
             ),
           ],
           if (_result != null) ...[const SizedBox(height: AppSpacing.lg), _Result(doc: _result!)],
+          if (_result == null && _problem == null) ...[const SizedBox(height: AppSpacing.xl), const _ResultGuide()],
         ],
       ),
+    );
+  }
+}
+
+/// What a check can say, shown until there is a result: the same three
+/// answers [_Result] gives, so the page explains itself before the first scan.
+class _ResultGuide extends StatelessWidget {
+  const _ResultGuide();
+
+  @override
+  Widget build(BuildContext context) {
+    const answers = <(IconData, Color, Color, String, String)>[
+      (Icons.verified_rounded, AppColors.emerald700, AppColors.emerald50, 'Genuine and valid',
+          'Issued by LGU Iriga and not revoked.'),
+      (Icons.history_rounded, AppColors.amber700, AppColors.amber50, 'Genuine, but expired',
+          'Its valid-until date has passed. Ask the office for a new one.'),
+      (Icons.block_rounded, AppColors.rose700, AppColors.rose50, 'Revoked',
+          'No longer valid. The reason is shown.'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('What the check tells you', style: AppTypography.h3),
+        const SizedBox(height: AppSpacing.md),
+        for (final (icon, fg, bg, title, line) in answers)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Icon(icon, size: 20, color: fg),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: AppTypography.bodyText.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                      const SizedBox(height: 2),
+                      Text(line, style: AppTypography.helper),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

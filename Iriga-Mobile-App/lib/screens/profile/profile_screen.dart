@@ -30,6 +30,7 @@ import '../../models/identity_status.dart';
 import '../../widgets/identity_status_panel.dart';
 
 import '../../l10n/tr.dart';
+
 /// Profile hub — account summary + links to everything that doesn't get
 /// its own bottom-nav tab (Balita/Events, Directory, Risk Reduction,
 /// Settings), matching the Web Admin topbar's avatar-dropdown pattern
@@ -96,7 +97,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.lg),
                 color: AppColors.navy900,
-                boxShadow: [BoxShadow(color: AppColors.navy900.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8), spreadRadius: -8)],
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.navy900.withValues(alpha: 0.18),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                    spreadRadius: -8,
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +122,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: photo == null
                               ? Text(
                                   account.initials,
-                                  style: const TextStyle(fontSize: AppTextSize.section, fontWeight: FontWeight.w700, color: AppColors.surface),
+                                  style: const TextStyle(
+                                    fontSize: AppTextSize.section,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.surface,
+                                  ),
                                 )
                               : null,
                         ),
@@ -126,17 +138,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             Text(
                               account.fullName,
-                              style: const TextStyle(fontSize: AppTextSize.section, fontWeight: FontWeight.w700, color: AppColors.surface),
+                              style: const TextStyle(
+                                fontSize: AppTextSize.section,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.surface,
+                              ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
                               'Citizen Account · Brgy. ${barangayDisplayName(account.barangay)}',
-                              style: TextStyle(fontSize: AppTextSize.label, color: AppColors.surface.withValues(alpha: 0.78)),
+                              style: TextStyle(
+                                fontSize: AppTextSize.label,
+                                color: AppColors.surface.withValues(alpha: 0.78),
+                              ),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               account.id,
-                              style: TextStyle(fontSize: AppTextSize.label, color: AppColors.surface.withValues(alpha: 0.78)),
+                              style: TextStyle(
+                                fontSize: AppTextSize.label,
+                                color: AppColors.surface.withValues(alpha: 0.78),
+                              ),
                             ),
                           ],
                         ),
@@ -166,7 +188,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     icon: Icons.edit_outlined,
                     variant: AppButtonVariant.gold,
                     fullWidth: true,
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
+                    onPressed: () =>
+                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
                   ),
                 ],
               ),
@@ -180,7 +203,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // portal's Profile; it used to open registration, which makes a
               // second account instead of fixing this one. So does an approved
               // one whose ID check was revoked (#6).
-              onAction: account.status == 'Rejected' || (account.status == 'Approved' && account.identityStatus == 'Revoked')
+              onAction:
+                  account.status == 'Rejected' || (account.status == 'Approved' && account.identityStatus == 'Revoked')
                   ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen()))
                   : null,
             ),
@@ -191,26 +215,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: AppSpacing.md),
               IdentityStatusPanel(
                 status: identity,
-                onResend: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen())),
+                onResend: () =>
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen())),
               ),
             ] else if (account.status == 'Pending Review' || account.status == 'Rejected') ...[
               // Registered without verifying (2026-10-09, "do it later"): the
               // LGU cannot approve residency until the identity is verified.
               const SizedBox(height: AppSpacing.md),
               IdentityStatusPanel.notStarted(
-                onStart: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen())),
+                onStart: () =>
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen())),
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
-            MenuListTile(
-              icon: Icons.badge_outlined,
-              label: 'Digital ID',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DigitalIdScreen())),
-            ),
-            MenuListTile(
-              icon: Icons.verified_user_outlined,
-              label: 'Valid ID Verification',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen())),
+            // Related rows share a card (UI audit, 2026-12-04).
+            MenuGroup(
+              children: [
+                MenuListTile(
+                  icon: Icons.badge_outlined,
+                  label: 'Digital ID',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DigitalIdScreen())),
+                ),
+                MenuListTile(
+                  icon: Icons.verified_user_outlined,
+                  label: 'Valid ID Verification',
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen())),
+                ),
+              ],
             ),
             // The same gap under it as under every menu tile (it touched the
             // next tile, owner's screenshot 2026-10-13).
@@ -219,74 +251,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: ResidentProfileStatusCard(
                 profile: residentProfile,
                 percent: account.profileCompleteness,
-                onTap: () =>
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
               ),
             ),
             // With the resident's own records, not after the section break.
-            MenuListTile(
-              icon: Icons.home_work_outlined,
-              label: 'Household & Family',
-              onTap: () =>
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
+            MenuGroup(
+              children: [
+                MenuListTile(
+                  icon: Icons.home_work_outlined,
+                  label: 'Household & Family',
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const ResidentProfileOverviewScreen())),
+                ),
+                // What the offices recorded for them, and what they filed (2026-10-13).
+                MenuListTile(
+                  icon: Icons.volunteer_activism_outlined,
+                  label: tr('Dokyu & Tulong Received'),
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceivedRecordsScreen())),
+                ),
+                MenuListTile(
+                  icon: Icons.apartment_outlined,
+                  label: 'Government Directory',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DirectoryScreen())),
+                ),
+              ],
             ),
-            // What the offices recorded for them, and what they filed (2026-10-13).
-            MenuListTile(
-              icon: Icons.volunteer_activism_outlined,
-              label: tr('Dokyu & Tulong Received'),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceivedRecordsScreen())),
+            MenuGroup(
+              children: [
+                MenuListTile(
+                  icon: Icons.settings_outlined,
+                  label: tr('Settings'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                ),
+                MenuListTile(
+                  icon: Icons.help_outline_rounded,
+                  label: 'Suporta',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpSupportScreen())),
+                ),
+              ],
             ),
-            MenuListTile(
-              icon: Icons.apartment_outlined,
-              label: 'Government Directory',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DirectoryScreen())),
-            ),
-            MenuListTile(
-              icon: Icons.settings_outlined,
-              label: tr('Settings'),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
-            ),
-            MenuListTile(
-              icon: Icons.help_outline_rounded,
-              label: 'Suporta',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpSupportScreen())),
-            ),
-            MenuListTile(
-              icon: Icons.logout_rounded,
-              label: tr('Sign Out'),
-              danger: true,
-              onTap: () async {
-                // Read the services BEFORE the await — `context` may be gone
-                // by the time the dialog resolves.
-                final requests = context.read<RequestsService>();
-                final profiles = context.read<ResidentProfileService>();
-                final masterFile = context.read<MasterFileService>();
-                final notifications = context.read<NotificationsService>();
-                final balita = context.read<BalitaService>();
-                final ok = await AppDialogs.confirm(
-                  context,
-                  title: 'Sign out?',
-                  // Says what actually happens. Signing out now erases this
-                  // account's profile, photo, requests and documents from the
-                  // device, and there is no backend holding a copy — so the old
-                  // "you can sign back in anytime" would have been a promise the
-                  // app cannot keep.
-                  message: 'Your profile, photo, requests and uploaded documents will be removed '
-                      'from this device. You can register or sign in again anytime.',
-                  confirmLabel: tr('Sign Out'),
+            MenuGroup(
+              children: [
+                MenuListTile(
+                  icon: Icons.logout_rounded,
+                  label: tr('Sign Out'),
                   danger: true,
-                );
-                if (ok) {
-                  await SignOut.signOut(
-                    session,
-                    requests: requests,
-                    profiles: profiles,
-                    masterFile: masterFile,
-                    notifications: notifications,
-                    balita: balita,
-                  );
-                }
-              },
+                  onTap: () async {
+                    // Read the services BEFORE the await — `context` may be gone
+                    // by the time the dialog resolves.
+                    final requests = context.read<RequestsService>();
+                    final profiles = context.read<ResidentProfileService>();
+                    final masterFile = context.read<MasterFileService>();
+                    final notifications = context.read<NotificationsService>();
+                    final balita = context.read<BalitaService>();
+                    final ok = await AppDialogs.confirm(
+                      context,
+                      title: 'Sign out?',
+                      // Says what actually happens. Signing out now erases this
+                      // account's profile, photo, requests and documents from the
+                      // device, and there is no backend holding a copy — so the old
+                      // "you can sign back in anytime" would have been a promise the
+                      // app cannot keep.
+                      message:
+                          'Your profile, photo, requests and uploaded documents will be removed '
+                          'from this device. You can register or sign in again anytime.',
+                      confirmLabel: tr('Sign Out'),
+                      danger: true,
+                    );
+                    if (ok) {
+                      await SignOut.signOut(
+                        session,
+                        requests: requests,
+                        profiles: profiles,
+                        masterFile: masterFile,
+                        notifications: notifications,
+                        balita: balita,
+                      );
+                    }
+                  },
+                ),
+              ],
             ),
           ],
         ),

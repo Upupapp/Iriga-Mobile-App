@@ -69,10 +69,16 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
     Widget body;
     final appBarTitle = '${tr('Choose a type of')} ${widget.title}';
     if (_needsScopeStep && _scope == null) {
-      body = _ScopeStep(scopes: _availableScopes, accent: widget.accent, onSelected: (s) => setState(() => _scope = s));
+      body = _ScopeStep(
+        scopes: _availableScopes,
+        itemsOf: (s) => widget.catalog.where((i) => scopeOfOffice(i.office) == s).toList(),
+        accent: widget.accent,
+        onSelected: (s) => setState(() => _scope = s),
+      );
     } else if (_needsDepartmentStep && _department == null) {
       body = _DepartmentStep(
         departments: _availableDepartments,
+        countOf: (d) => _afterScope.where((i) => canonicalOffice(i.office) == d).length,
         accent: widget.accent,
         onSelected: (d) => setState(() => _department = d),
       );
@@ -131,9 +137,18 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
 
 class _ScopeStep extends StatelessWidget {
   final List<RequestScope> scopes;
+  final List<CatalogItem> Function(RequestScope) itemsOf;
   final Color accent;
   final ValueChanged<RequestScope> onSelected;
-  const _ScopeStep({required this.scopes, required this.accent, required this.onSelected});
+  const _ScopeStep({required this.scopes, required this.itemsOf, required this.accent, required this.onSelected});
+
+  /// What is behind each choice (UI audit, 2026-12-04): two bare rows over
+  /// an empty screen gave no hint which one holds the service wanted.
+  static String _detail(List<CatalogItem> items) {
+    final n = items.length;
+    final count = '$n ${n == 1 ? 'service' : 'services'}';
+    return items.isEmpty ? count : '$count, such as ${items.first.name}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -154,6 +169,7 @@ class _ScopeStep extends StatelessWidget {
           _StepTile(
             icon: scope == RequestScope.barangay ? Icons.holiday_village_outlined : Icons.account_balance_outlined,
             label: scope.label,
+            detail: _detail(itemsOf(scope)),
             accent: accent,
             onTap: () => onSelected(scope),
           ),
@@ -164,9 +180,10 @@ class _ScopeStep extends StatelessWidget {
 
 class _DepartmentStep extends StatelessWidget {
   final List<String> departments;
+  final int Function(String) countOf;
   final Color accent;
   final ValueChanged<String> onSelected;
-  const _DepartmentStep({required this.departments, required this.accent, required this.onSelected});
+  const _DepartmentStep({required this.departments, required this.countOf, required this.accent, required this.onSelected});
 
   @override
   Widget build(BuildContext context) {
@@ -188,6 +205,7 @@ class _DepartmentStep extends StatelessWidget {
             icon: Icons.apartment_outlined,
             logoAsset: officeLogoAsset(dept),
             label: dept,
+            detail: '${countOf(dept)} ${countOf(dept) == 1 ? 'service' : 'services'}',
             accent: accent,
             onTap: () => onSelected(dept),
           ),
@@ -202,6 +220,9 @@ class _StepTile extends StatelessWidget {
   final Color accent;
   final VoidCallback onTap;
 
+  /// A line under [label] saying what the choice holds.
+  final String? detail;
+
   /// When set, an office logo replaces [icon] inside the same tinted
   /// container (used for the department/office step only — the
   /// Barangay/Municipality scope step still uses a plain icon).
@@ -213,6 +234,7 @@ class _StepTile extends StatelessWidget {
     required this.accent,
     required this.onTap,
     this.logoAsset,
+    this.detail,
   });
 
   @override
@@ -236,9 +258,23 @@ class _StepTile extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(fontSize: AppTextSize.body, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(fontSize: AppTextSize.body, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  ),
+                  if (detail != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      detail!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: AppTextSize.helper, color: AppColors.textMuted, height: 1.35),
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(width: AppSpacing.sm),

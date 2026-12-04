@@ -213,7 +213,7 @@ class _SakunaScreenState extends State<SakunaScreen> {
               builder: (context, data, reload) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('Emergency Hotlines'), style: AppTypography.subsectionLabel),
+                  Text(tr('Emergency Hotlines'), style: AppTypography.h3),
                   const SizedBox(height: AppSpacing.md),
                   if (data.hotlines.isEmpty)
                     Padding(
@@ -421,7 +421,7 @@ class _EvacuationCentersSectionState extends State<_EvacuationCentersSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('Evacuation Centers'), style: AppTypography.subsectionLabel),
+        Text(tr('Evacuation Centers'), style: AppTypography.h3),
         const SizedBox(height: AppSpacing.md),
         if (widget.centers.isEmpty)
           Padding(
@@ -923,7 +923,7 @@ class _AlertsSectionState extends State<_AlertsSection> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(tr('Active Alerts'), style: AppTypography.subsectionLabel),
+            Text(tr('Active Alerts'), style: AppTypography.h3),
             const SizedBox(height: AppSpacing.md),
             // 12 between alerts and none after the last: the section gap
             // below is the same with alerts or without.

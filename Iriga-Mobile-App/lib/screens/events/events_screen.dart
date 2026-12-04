@@ -140,17 +140,36 @@ class _EventsBodyState extends State<_EventsBody> {
                 ),
             ],
           ),
-          if (home != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilterChip(
-                label: Text('Brgy. ${barangayDisplayName(home)} only'),
-                selected: _mine,
-                onSelected: (v) => setState(() => _mine = v),
+          // The count and the barangay filter share one row (UI audit,
+          // 2026-12-04): the filter used to wrap onto a line of its own
+          // under the period pills, leaving it stranded on the left.
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Text(
+                _period == _Period.calendar
+                    ? '${events.length} ${events.length == 1 ? 'event' : 'events'}'
+                    : '${list.length} ${list.length == 1 ? 'event' : 'events'}',
+                style: AppTypography.caption.copyWith(color: AppColors.textMuted),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.md),
+              if (home != null)
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: FilterChip(
+                      label: Text(
+                        'Brgy. ${barangayDisplayName(home)} only',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      selected: _mine,
+                      onSelected: (v) => setState(() => _mine = v),
+                    ),
+                  ),
+                ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.lg),
           if (_period == _Period.calendar)
             _MonthCalendar(events: events)
