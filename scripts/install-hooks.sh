@@ -8,6 +8,10 @@
 set -e
 cd "$(git rev-parse --show-toplevel)"
 git config core.hooksPath scripts/hooks
+# Git skips a hook that is not executable, with only a hint, and the push goes
+# through ungated (found 2026-12-04: the copy from Pilar arrived as 100644).
+# The bit is committed now; this also restores it on a checkout that lost it.
+chmod +x scripts/hooks/* scripts/check.sh scripts/install-hooks.sh
 echo "core.hooksPath = $(git config --get core.hooksPath)"
 echo "Installed. 'git push' now runs analyze + the full test suite first (scripts/check.sh),"
 echo "unless that exact code already passed it."
