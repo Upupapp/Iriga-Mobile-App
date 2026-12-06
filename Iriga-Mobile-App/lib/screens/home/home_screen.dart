@@ -825,7 +825,8 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// The four shortcuts under the hero, as clay icons on a frosted panel.
+/// The four shortcuts under the hero, on a frosted panel. Their tiles take
+/// after the web portal's KPI cards (owner, 2026-12-06): see _KpiIconTile.
 /// Every request shortcut goes through RootShell.openService, the one
 /// gateway that applies access and duplicate-account rules (a Home shortcut
 /// once pushed TulongScreen raw and let an unverified citizen past the
@@ -842,20 +843,22 @@ class _QuickActions extends StatelessWidget {
     final actions = [
       _QuickAction(
         label: 'New Dokyu Request',
-        glyph: ClayGlyph.document,
+        icon: Icons.description_rounded,
+        tone: _KpiTone.blue,
         onTap: () => RootShell.openService(context, ServiceLauncherTarget.dokyu),
       ),
       _QuickAction(
         label: 'New Tulong Request',
-        glyph: ClayGlyph.heart,
+        icon: Icons.volunteer_activism_rounded,
+        tone: _KpiTone.emerald,
         onTap: () => RootShell.openService(context, ServiceLauncherTarget.tulong),
       ),
       if (signedIn) ...[
-        _QuickAction(label: tr('My Documents'), glyph: ClayGlyph.folder, onTap: () => push(const DocumentsUploadedScreen())),
-        _QuickAction(label: 'Track Requests', glyph: ClayGlyph.pin, onTap: () => push(const MyRequestsScreen())),
+        _QuickAction(label: tr('My Documents'), icon: Icons.folder_rounded, tone: _KpiTone.amber, onTap: () => push(const DocumentsUploadedScreen())),
+        _QuickAction(label: 'Track Requests', icon: Icons.location_on_rounded, tone: _KpiTone.sky, onTap: () => push(const MyRequestsScreen())),
       ] else ...[
-        _QuickAction(label: tr('Directory'), glyph: ClayGlyph.building, onTap: () => push(const DirectoryScreen())),
-        _QuickAction(label: tr('Emergency'), glyph: ClayGlyph.shield, onTap: () => RootShell.jumpTo(context, 3)),
+        _QuickAction(label: tr('Directory'), icon: Icons.account_balance_rounded, tone: _KpiTone.indigo, onTap: () => push(const DirectoryScreen())),
+        _QuickAction(label: tr('Emergency'), icon: Icons.shield_rounded, tone: _KpiTone.orange, onTap: () => RootShell.jumpTo(context, 3)),
       ],
     ];
     // Glass card + clay icons, the app's signature pairing. Subtle glass
@@ -877,9 +880,10 @@ class _QuickActions extends StatelessWidget {
 
 class _QuickAction extends StatelessWidget {
   final String label;
-  final ClayGlyph glyph;
+  final IconData icon;
+  final _KpiTone tone;
   final VoidCallback onTap;
-  const _QuickAction({required this.label, required this.glyph, required this.onTap});
+  const _QuickAction({required this.label, required this.icon, required this.tone, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -894,7 +898,7 @@ class _QuickAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
           child: Column(
             children: [
-              ClassicClayTile(size: 64, warm: true, child: ClassicClayIcon(glyph, size: 42)),
+              _KpiIconTile(icon: icon, tone: tone),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 label,
@@ -902,6 +906,79 @@ class _QuickAction extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w600, color: AppColors.navy800, height: 1.25),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One hue of the web portal's KPI cards: a pale wash, the glyph's colour
+/// and the ink for anything written on it.
+enum _KpiTone {
+  blue(AppColors.blue50, AppColors.blue500),
+  emerald(AppColors.emerald50, AppColors.emerald500),
+  amber(AppColors.amber50, AppColors.amber500),
+  sky(AppColors.sky50, AppColors.sky500),
+  indigo(AppColors.indigo50, AppColors.indigo500),
+  orange(AppColors.orange50, AppColors.orange500);
+
+  const _KpiTone(this.wash, this.mid);
+  final Color wash;
+  final Color mid;
+}
+
+/// A shortcut tile after the web portal's KPI cards: a pale tinted card with
+/// a hairline in its own hue, and a large flat glyph in two see-through layers
+/// that sits low and to the right, its corner running off the card.
+class _KpiIconTile extends StatelessWidget {
+  final IconData icon;
+  final _KpiTone tone;
+  const _KpiIconTile({required this.icon, required this.tone});
+
+  static const double _size = 60;
+  static const double _radius = 18;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: _size,
+      height: _size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_radius),
+        boxShadow: [BoxShadow(color: tone.mid.withValues(alpha: .16), blurRadius: 14, offset: const Offset(0, 6))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(_radius),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.surface, tone.wash],
+            ),
+            border: Border.all(color: tone.mid.withValues(alpha: .28)),
+            borderRadius: BorderRadius.circular(_radius),
+          ),
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              // The back layer: the same shape, paler and tilted, like the
+              // second sheet behind the cards' glyphs.
+              Positioned(
+                right: 6,
+                bottom: 6,
+                child: Transform.rotate(
+                  angle: -.18,
+                  child: Icon(icon, size: 38, color: tone.mid.withValues(alpha: .22)),
+                ),
+              ),
+              Positioned(
+                right: -3,
+                bottom: -4,
+                child: Icon(icon, size: 42, color: tone.mid.withValues(alpha: .62)),
               ),
             ],
           ),
