@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'app_card.dart';
+import 'iriga_art.dart';
 import '../theme/app_typography.dart';
 import '../theme/app_spacing.dart';
 
@@ -30,16 +31,7 @@ class MenuListTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             child: Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: danger ? AppColors.rose50 : AppColors.brand50,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Icon(icon, size: 19, color: danger ? AppColors.rose600 : AppColors.brand600),
-                ),
+                IrigaIconTile(icon: icon, size: 36, radius: AppRadius.md, iconSize: 19, tone: danger ? GlyphTone.red : GlyphTone.brand),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
@@ -61,16 +53,7 @@ class MenuListTile extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: danger ? AppColors.rose50 : AppColors.brand50,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(icon, size: 20, color: danger ? AppColors.rose600 : AppColors.brand600),
-            ),
+            IrigaIconTile(icon: icon, size: 38, radius: AppRadius.md, iconSize: 20, tone: danger ? GlyphTone.red : GlyphTone.brand),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(

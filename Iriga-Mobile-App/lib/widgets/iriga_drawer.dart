@@ -60,32 +60,32 @@ class IrigaDrawer extends StatelessWidget {
                 children: [
                   if (session.isSignedIn) ...[
                     _DrawerTile(
-                      icon: Icons.person_outline_rounded,
+                      icon: Icons.person_rounded,
                       label: 'Profile',
                       onTap: () => _push(context, const ProfileScreen()),
                     ),
                     _DrawerTile(
-                      icon: Icons.settings_outlined,
+                      icon: Icons.settings_rounded,
                       label: tr('Settings'),
                       onTap: () => _push(context, const SettingsScreen()),
                     ),
                     _DrawerTile(
-                      icon: Icons.assignment_outlined,
+                      icon: Icons.assignment_rounded,
                       label: tr('My Requests'),
                       onTap: () => _push(context, const MyRequestsScreen()),
                     ),
                     _DrawerTile(
-                      icon: Icons.event_available_outlined,
+                      icon: Icons.event_available_rounded,
                       label: tr('Appointments'),
                       onTap: () => _push(context, const AppointmentsScreen()),
                     ),
                     _DrawerTile(
-                      icon: Icons.badge_outlined,
+                      icon: Icons.badge_rounded,
                       label: 'Digital ID',
                       onTap: () => _push(context, const DigitalIdScreen()),
                     ),
                     _DrawerTile(
-                      icon: Icons.folder_open_outlined,
+                      icon: Icons.folder_rounded,
                       label: tr('Documents Uploaded'),
                       onTap: () => _push(context, const DocumentsUploadedScreen()),
                     ),
@@ -102,7 +102,7 @@ class IrigaDrawer extends StatelessWidget {
                     ),
                   ],
                   _DrawerTile(
-                    icon: Icons.apartment_outlined,
+                    icon: Icons.apartment_rounded,
                     label: 'Government Directory',
                     onTap: () => _push(context, const DirectoryScreen()),
                   ),
@@ -113,17 +113,17 @@ class IrigaDrawer extends StatelessWidget {
                     onTap: () => _push(context, const VerifyDocumentScreen()),
                   ),
                   _DrawerTile(
-                    icon: Icons.help_outline_rounded,
+                    icon: Icons.help_rounded,
                     label: 'Suporta',
                     onTap: () => _push(context, const HelpSupportScreen()),
                   ),
                   _DrawerTile(
-                    icon: Icons.privacy_tip_outlined,
+                    icon: Icons.privacy_tip_rounded,
                     label: tr('Privacy Policy'),
                     onTap: () => _push(context, const PrivacyPolicyScreen()),
                   ),
                   _DrawerTile(
-                    icon: Icons.gavel_outlined,
+                    icon: Icons.gavel_rounded,
                     label: 'Terms and Conditions',
                     onTap: () => _push(context, const TermsScreen()),
                   ),
@@ -297,13 +297,7 @@ class _DrawerTile extends StatelessWidget {
     final color = danger ? AppColors.rose600 : AppColors.navy900;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: NeuWell(
-        radius: AppRadius.md,
-        child: SizedBox.square(
-          dimension: 40,
-          child: Icon(icon, color: danger ? AppColors.rose600 : AppColors.navy700, size: 21),
-        ),
-      ),
+      leading: IrigaIconTile(icon: icon, size: 40, radius: AppRadius.md, iconSize: 21, tone: danger ? GlyphTone.red : GlyphTone.brand),
       title: Text(
         label,
         style: TextStyle(fontSize: AppTextSize.body, fontWeight: FontWeight.w600, color: color),

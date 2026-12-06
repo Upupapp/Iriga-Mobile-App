@@ -207,8 +207,8 @@ and never a glow. No other shadows.
 - **Avatars:** 32 / 40 / 56.
 
 **Icon style:** Material **outlined / rounded line** icons everywhere. Feature and service
-icons sit in a tinted icon tile (`ClayTile` + `ClayIcon`, see §5.1); **filled** only for the
-selected nav tab and inside filled buttons. Don't mix styles within one row.
+icons sit in an icon tile (`IrigaIconTile`, or `ClayTile` + `ClayIcon`, see §5.1) and are
+**filled** there; elsewhere filled only for the selected nav tab and inside filled buttons. Don't mix styles within one row.
 
 ### 5.1 Modern SaaS (2026-12, replaces "Clay, glass, neumorphism")
 
@@ -236,10 +236,14 @@ those on Home only; every other screen uses the flat primitives below.
   replaces its words. `GlassPanel` is a white panel, or a translucent sheet on navy (`dark`).
 - **Grouped lists.** Related rows sit in one card divided by `slate100` hairlines (Home's
   Active Requests and Latest Updates) rather than a stack of separate cards.
-- **Icon tiles.** `ClayIcon` is a line icon on a soft tint of its glyph's tone (`GlyphTone`:
-  brand, navy, green for Tulong and success, gold for documents, amber for advisories and
-  warnings, red for emergency and errors, slate for empty). Inside a `ClayTile` it fills the
-  tile as a rounded square; alone (`ClayBadge`) it is a round chip.
+- **Icon tiles.** One tile across the app, `IrigaIconTile` (owner, 2026-12-06): the welcome
+  screen's blue and gold on a light card. A white-to-`brand50` wash, a `brand300` hairline, a
+  **filled** rounded icon in `brand600`, always centred and whole, and from 56 pt up the gold
+  top rule of the welcome animation's Digital ID card (Home's shortcuts, service lists, empty
+  states). Only glyphs that carry a meaning keep their own tone (`GlyphTone`): green for done,
+  amber for warnings, red for emergency and errors. `ClayIcon` renders a `ClayGlyph` through it;
+  inside a `ClayTile` it fills the tile, alone (`ClayBadge`) it is a round chip. Menu and drawer
+  rows use the same tile at 36-40 pt.
 - **Controls.** Buttons are flat, radius 12: primary/gold is solid `gold400` with a `gold500`
   edge and navy text; navy is solid `navy900`; secondary is white with a `slate300` edge; danger
   is solid `rose600`. Pressed, a button settles 2% and darkens a shade. Fields (`NeuWell`, the

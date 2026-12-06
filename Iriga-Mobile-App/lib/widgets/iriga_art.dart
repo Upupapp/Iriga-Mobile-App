@@ -486,39 +486,103 @@ class GlyphTone {
 
 extension ClayGlyphStyle on ClayGlyph {
   IconData get icon => switch (this) {
-    ClayGlyph.document => Icons.description_outlined,
-    ClayGlyph.heart => Icons.volunteer_activism_outlined,
-    ClayGlyph.folder => Icons.folder_open_outlined,
-    ClayGlyph.pin => Icons.track_changes_rounded,
-    ClayGlyph.megaphone => Icons.campaign_outlined,
-    ClayGlyph.building => Icons.account_balance_outlined,
-    ClayGlyph.shield => Icons.shield_outlined,
-    ClayGlyph.card => Icons.badge_outlined,
-    ClayGlyph.bell => Icons.notifications_none_rounded,
-    ClayGlyph.check => Icons.check_rounded,
-    ClayGlyph.warning => Icons.warning_amber_rounded,
-    ClayGlyph.info => Icons.info_outline_rounded,
-    ClayGlyph.camera => Icons.photo_camera_outlined,
-    ClayGlyph.box => Icons.inbox_outlined,
+    ClayGlyph.document => Icons.description_rounded,
+    ClayGlyph.heart => Icons.volunteer_activism_rounded,
+    ClayGlyph.folder => Icons.folder_rounded,
+    ClayGlyph.pin => Icons.location_on_rounded,
+    ClayGlyph.megaphone => Icons.campaign_rounded,
+    ClayGlyph.building => Icons.account_balance_rounded,
+    ClayGlyph.shield => Icons.shield_rounded,
+    ClayGlyph.card => Icons.badge_rounded,
+    ClayGlyph.bell => Icons.notifications_rounded,
+    ClayGlyph.check => Icons.check_circle_rounded,
+    ClayGlyph.warning => Icons.warning_rounded,
+    ClayGlyph.info => Icons.info_rounded,
+    ClayGlyph.camera => Icons.photo_camera_rounded,
+    ClayGlyph.box => Icons.inbox_rounded,
     ClayGlyph.search => Icons.search_rounded,
-    ClayGlyph.person => Icons.person_outline_rounded,
-    ClayGlyph.error => Icons.error_outline_rounded,
-    ClayGlyph.calendar => Icons.event_outlined,
+    ClayGlyph.person => Icons.person_rounded,
+    ClayGlyph.error => Icons.error_rounded,
+    ClayGlyph.calendar => Icons.event_rounded,
   };
 
+  /// Only glyphs that carry a meaning keep their own colour: done is green,
+  /// a warning amber, an error or an emergency red. Every other glyph takes
+  /// the welcome screen's blue and gold ([IrigaIconTile]).
   GlyphTone get tone => switch (this) {
-    ClayGlyph.heart || ClayGlyph.check => GlyphTone.green,
-    ClayGlyph.folder => GlyphTone.gold,
-    ClayGlyph.megaphone || ClayGlyph.warning => GlyphTone.amber,
+    ClayGlyph.check => GlyphTone.green,
+    ClayGlyph.warning => GlyphTone.amber,
     ClayGlyph.shield || ClayGlyph.error => GlyphTone.red,
-    ClayGlyph.box || ClayGlyph.search => GlyphTone.slate,
-    ClayGlyph.pin || ClayGlyph.building => GlyphTone.navy,
     _ => GlyphTone.brand,
   };
 }
 
-/// A line icon on a soft tint of its tone. Inside a [ClayTile] it fills the
-/// tile (a tinted rounded square); on its own it is a round chip.
+/// The app's icon tile (owner, 2026-12-06): the welcome screen's colours on a
+/// light card. A white-to-brand-50 wash, a brand hairline, a filled icon in
+/// Iriga blue and, from 56 pt up, the gold top rule of the welcome animation's
+/// Digital ID card. [round] makes it a circle (no rule). The icon is always
+/// centred and whole: a tile must read at a glance.
+class IrigaIconTile extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final double? radius;
+  final double? iconSize;
+  final bool round;
+  final GlyphTone tone;
+  final bool lifted;
+
+  const IrigaIconTile({
+    super.key,
+    required this.icon,
+    this.size = 60,
+    this.radius,
+    this.iconSize,
+    this.round = false,
+    this.tone = GlyphTone.brand,
+    this.lifted = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = identical(tone, GlyphTone.brand);
+    final ink = brand ? AppColors.brand600 : tone.ink;
+    final r = round ? size / 2 : (radius ?? math.min(18.0, size * 0.30));
+    final rule = brand && !round && size >= 56;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(r),
+        boxShadow: lifted ? [BoxShadow(color: ink.withValues(alpha: .14), blurRadius: 14, offset: const Offset(0, 6))] : null,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(r),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: brand ? const [AppColors.surface, AppColors.brand50] : [AppColors.surface, tone.tint],
+            ),
+            border: Border.all(color: brand ? AppColors.brand300.withValues(alpha: .45) : tone.edge),
+            borderRadius: BorderRadius.circular(r),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              if (rule)
+                const Positioned(left: 0, right: 0, top: 0, height: 4, child: ColoredBox(color: AppColors.gold500)),
+              Icon(icon, size: iconSize ?? (size * 0.53).clamp(16.0, 44.0), color: ink),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A glyph as an [IrigaIconTile]. Inside a [ClayTile] it fills the tile (a
+/// rounded square); on its own it is a round chip.
 class ClayIcon extends StatelessWidget {
   final ClayGlyph glyph;
   final double size;
@@ -529,31 +593,15 @@ class ClayIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_TileScope>();
-    final tone = glyph.tone;
-    final Widget icon;
-    if (scope != null) {
-      icon = Container(
-        width: scope.size,
-        height: scope.size,
-        decoration: BoxDecoration(
-          color: tone.tint,
-          borderRadius: BorderRadius.circular(scope.radius),
-          border: Border.all(color: tone.edge),
-        ),
-        child: Icon(glyph.icon, color: tone.ink, size: math.max(18, scope.size * 0.46)),
-      );
-    } else {
-      icon = Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: tone.tint,
-          shape: BoxShape.circle,
-          border: Border.all(color: tone.edge),
-        ),
-        child: Icon(glyph.icon, color: tone.ink, size: size * 0.5),
-      );
-    }
+    final Widget icon = scope != null
+        ? IrigaIconTile(
+            icon: glyph.icon,
+            tone: glyph.tone,
+            size: scope.size,
+            radius: scope.radius,
+            round: scope.radius >= scope.size / 2,
+          )
+        : IrigaIconTile(icon: glyph.icon, tone: glyph.tone, size: size, round: true);
     if (semanticLabel == null) return ExcludeSemantics(child: icon);
     return Semantics(label: semanticLabel, image: true, child: icon);
   }

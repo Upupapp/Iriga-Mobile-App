@@ -232,12 +232,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             MenuGroup(
               children: [
                 MenuListTile(
-                  icon: Icons.badge_outlined,
+                  icon: Icons.badge_rounded,
                   label: 'Digital ID',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DigitalIdScreen())),
                 ),
                 MenuListTile(
-                  icon: Icons.verified_user_outlined,
+                  icon: Icons.verified_user_rounded,
                   label: 'Valid ID Verification',
                   onTap: () =>
                       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IdVerificationScreen())),
@@ -260,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             MenuGroup(
               children: [
                 MenuListTile(
-                  icon: Icons.home_work_outlined,
+                  icon: Icons.home_work_rounded,
                   label: 'Household & Family',
                   onTap: () => Navigator.of(
                     context,
@@ -268,13 +268,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 // What the offices recorded for them, and what they filed (2026-10-13).
                 MenuListTile(
-                  icon: Icons.volunteer_activism_outlined,
+                  icon: Icons.volunteer_activism_rounded,
                   label: tr('Dokyu & Tulong Received'),
                   onTap: () =>
                       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceivedRecordsScreen())),
                 ),
                 MenuListTile(
-                  icon: Icons.apartment_outlined,
+                  icon: Icons.apartment_rounded,
                   label: 'Government Directory',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DirectoryScreen())),
                 ),
@@ -283,12 +283,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             MenuGroup(
               children: [
                 MenuListTile(
-                  icon: Icons.settings_outlined,
+                  icon: Icons.settings_rounded,
                   label: tr('Settings'),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
                 ),
                 MenuListTile(
-                  icon: Icons.help_outline_rounded,
+                  icon: Icons.help_rounded,
                   label: 'Suporta',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const HelpSupportScreen())),
                 ),

@@ -826,8 +826,7 @@ class _Pill extends StatelessWidget {
 }
 
 /// The four shortcuts under the hero, on a frosted panel. Their tiles take
-/// after the web portal's KPI cards in the welcome animation's colours
-/// (owner, 2026-12-06): see _KpiIconTile.
+/// the welcome screen's blue and gold (owner, 2026-12-06): see IrigaIconTile.
 /// Every request shortcut goes through RootShell.openService, the one
 /// gateway that applies access and duplicate-account rules (a Home shortcut
 /// once pushed TulongScreen raw and let an unverified citizen past the
@@ -896,7 +895,7 @@ class _QuickAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
           child: Column(
             children: [
-              _KpiIconTile(icon: icon),
+              IrigaIconTile(icon: icon, lifted: true),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 label,
@@ -904,89 +903,6 @@ class _QuickAction extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: AppTextSize.label, fontWeight: FontWeight.w600, color: AppColors.navy800, height: 1.25),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A shortcut tile: the web portal's KPI-card shape (a large flat glyph in two
-/// see-through layers, low and to the right, its corner running off the card)
-/// in the welcome animation's colours: the night-navy city with its blue glow,
-/// and the gold of its outline, rising lights and chip icons.
-class _KpiIconTile extends StatelessWidget {
-  final IconData icon;
-  const _KpiIconTile({required this.icon});
-
-  static const double _size = 60;
-  static const double _radius = 18;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: _size,
-      height: _size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_radius),
-        boxShadow: [BoxShadow(color: AppColors.navy900.withValues(alpha: .28), blurRadius: 14, offset: const Offset(0, 6))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(_radius),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.brand700, AppColors.navy950],
-            ),
-            border: Border.all(color: AppColors.gold500.withValues(alpha: .35)),
-            borderRadius: BorderRadius.circular(_radius),
-          ),
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              // The blue glow the city gives off behind the ID card.
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(.4, .4),
-                      radius: .8,
-                      colors: [AppColors.brand400.withValues(alpha: .5), AppColors.brand400.withValues(alpha: 0)],
-                    ),
-                  ),
-                ),
-              ),
-              // A gold light, like the ones rising over the city.
-              Positioned(
-                left: 11,
-                top: 11,
-                child: Container(
-                  width: 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.gold300,
-                    shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: AppColors.gold500.withValues(alpha: .7), blurRadius: 6)],
-                  ),
-                ),
-              ),
-              // The back layer: the same shape in the city's blue, tilted.
-              Positioned(
-                right: 6,
-                bottom: 6,
-                child: Transform.rotate(
-                  angle: -.18,
-                  child: Icon(icon, size: 38, color: AppColors.brand300.withValues(alpha: .45)),
-                ),
-              ),
-              Positioned(
-                right: -3,
-                bottom: -4,
-                child: Icon(icon, size: 42, color: AppColors.gold500.withValues(alpha: .92)),
               ),
             ],
           ),
@@ -1138,7 +1054,7 @@ class _UpdateTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ClassicClayTile(size: 54, radius: 18, child: ClassicClayIcon(ClayGlyph.megaphone, size: 36)),
+              const ClayTile(size: 54, radius: 16, child: ClayIcon(ClayGlyph.megaphone, size: 36)),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -1310,7 +1226,7 @@ class _NoActiveRequests extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          const ClassicClayTile(size: 44, radius: 14, child: ClassicClayIcon(ClayGlyph.box, size: 28)),
+          const ClayTile(size: 44, radius: 14, child: ClayIcon(ClayGlyph.box, size: 28)),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -1378,12 +1294,7 @@ class _RequestPreviewTile extends StatelessWidget {
         },
         child: Row(
           children: [
-            ClassicClayTile(
-              size: 40,
-              radius: 12,
-              warm: !isDokyu,
-              child: ClassicClayIcon(isDokyu ? ClayGlyph.document : ClayGlyph.heart, size: 26),
-            ),
+            ClayTile(size: 40, radius: 12, child: ClayIcon(isDokyu ? ClayGlyph.document : ClayGlyph.heart, size: 26)),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
