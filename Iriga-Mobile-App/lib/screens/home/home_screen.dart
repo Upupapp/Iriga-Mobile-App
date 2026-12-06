@@ -826,7 +826,8 @@ class _Pill extends StatelessWidget {
 }
 
 /// The four shortcuts under the hero, on a frosted panel. Their tiles take
-/// after the web portal's KPI cards (owner, 2026-12-06): see _KpiIconTile.
+/// after the web portal's KPI cards in the welcome animation's colours
+/// (owner, 2026-12-06): see _KpiIconTile.
 /// Every request shortcut goes through RootShell.openService, the one
 /// gateway that applies access and duplicate-account rules (a Home shortcut
 /// once pushed TulongScreen raw and let an unverified citizen past the
@@ -844,21 +845,19 @@ class _QuickActions extends StatelessWidget {
       _QuickAction(
         label: 'New Dokyu Request',
         icon: Icons.description_rounded,
-        tone: _KpiTone.blue,
         onTap: () => RootShell.openService(context, ServiceLauncherTarget.dokyu),
       ),
       _QuickAction(
         label: 'New Tulong Request',
         icon: Icons.volunteer_activism_rounded,
-        tone: _KpiTone.emerald,
         onTap: () => RootShell.openService(context, ServiceLauncherTarget.tulong),
       ),
       if (signedIn) ...[
-        _QuickAction(label: tr('My Documents'), icon: Icons.folder_rounded, tone: _KpiTone.amber, onTap: () => push(const DocumentsUploadedScreen())),
-        _QuickAction(label: 'Track Requests', icon: Icons.location_on_rounded, tone: _KpiTone.sky, onTap: () => push(const MyRequestsScreen())),
+        _QuickAction(label: tr('My Documents'), icon: Icons.folder_rounded, onTap: () => push(const DocumentsUploadedScreen())),
+        _QuickAction(label: 'Track Requests', icon: Icons.location_on_rounded, onTap: () => push(const MyRequestsScreen())),
       ] else ...[
-        _QuickAction(label: tr('Directory'), icon: Icons.account_balance_rounded, tone: _KpiTone.indigo, onTap: () => push(const DirectoryScreen())),
-        _QuickAction(label: tr('Emergency'), icon: Icons.shield_rounded, tone: _KpiTone.orange, onTap: () => RootShell.jumpTo(context, 3)),
+        _QuickAction(label: tr('Directory'), icon: Icons.account_balance_rounded, onTap: () => push(const DirectoryScreen())),
+        _QuickAction(label: tr('Emergency'), icon: Icons.shield_rounded, onTap: () => RootShell.jumpTo(context, 3)),
       ],
     ];
     // Glass card + clay icons, the app's signature pairing. Subtle glass
@@ -881,9 +880,8 @@ class _QuickActions extends StatelessWidget {
 class _QuickAction extends StatelessWidget {
   final String label;
   final IconData icon;
-  final _KpiTone tone;
   final VoidCallback onTap;
-  const _QuickAction({required this.label, required this.icon, required this.tone, required this.onTap});
+  const _QuickAction({required this.label, required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -898,7 +896,7 @@ class _QuickAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
           child: Column(
             children: [
-              _KpiIconTile(icon: icon, tone: tone),
+              _KpiIconTile(icon: icon),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 label,
@@ -915,28 +913,13 @@ class _QuickAction extends StatelessWidget {
   }
 }
 
-/// One hue of the web portal's KPI cards: a pale wash, the glyph's colour
-/// and the ink for anything written on it.
-enum _KpiTone {
-  blue(AppColors.blue50, AppColors.blue500),
-  emerald(AppColors.emerald50, AppColors.emerald500),
-  amber(AppColors.amber50, AppColors.amber500),
-  sky(AppColors.sky50, AppColors.sky500),
-  indigo(AppColors.indigo50, AppColors.indigo500),
-  orange(AppColors.orange50, AppColors.orange500);
-
-  const _KpiTone(this.wash, this.mid);
-  final Color wash;
-  final Color mid;
-}
-
-/// A shortcut tile after the web portal's KPI cards: a pale tinted card with
-/// a hairline in its own hue, and a large flat glyph in two see-through layers
-/// that sits low and to the right, its corner running off the card.
+/// A shortcut tile: the web portal's KPI-card shape (a large flat glyph in two
+/// see-through layers, low and to the right, its corner running off the card)
+/// in the welcome animation's colours: the night-navy city with its blue glow,
+/// and the gold of its outline, rising lights and chip icons.
 class _KpiIconTile extends StatelessWidget {
   final IconData icon;
-  final _KpiTone tone;
-  const _KpiIconTile({required this.icon, required this.tone});
+  const _KpiIconTile({required this.icon});
 
   static const double _size = 60;
   static const double _radius = 18;
@@ -948,37 +931,62 @@ class _KpiIconTile extends StatelessWidget {
       height: _size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(_radius),
-        boxShadow: [BoxShadow(color: tone.mid.withValues(alpha: .16), blurRadius: 14, offset: const Offset(0, 6))],
+        boxShadow: [BoxShadow(color: AppColors.navy900.withValues(alpha: .28), blurRadius: 14, offset: const Offset(0, 6))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(_radius),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.surface, tone.wash],
+              colors: [AppColors.brand700, AppColors.navy950],
             ),
-            border: Border.all(color: tone.mid.withValues(alpha: .28)),
+            border: Border.all(color: AppColors.gold500.withValues(alpha: .35)),
             borderRadius: BorderRadius.circular(_radius),
           ),
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              // The back layer: the same shape, paler and tilted, like the
-              // second sheet behind the cards' glyphs.
+              // The blue glow the city gives off behind the ID card.
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(.4, .4),
+                      radius: .8,
+                      colors: [AppColors.brand400.withValues(alpha: .5), AppColors.brand400.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+              ),
+              // A gold light, like the ones rising over the city.
+              Positioned(
+                left: 11,
+                top: 11,
+                child: Container(
+                  width: 4,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.gold300,
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: AppColors.gold500.withValues(alpha: .7), blurRadius: 6)],
+                  ),
+                ),
+              ),
+              // The back layer: the same shape in the city's blue, tilted.
               Positioned(
                 right: 6,
                 bottom: 6,
                 child: Transform.rotate(
                   angle: -.18,
-                  child: Icon(icon, size: 38, color: tone.mid.withValues(alpha: .22)),
+                  child: Icon(icon, size: 38, color: AppColors.brand300.withValues(alpha: .45)),
                 ),
               ),
               Positioned(
                 right: -3,
                 bottom: -4,
-                child: Icon(icon, size: 42, color: tone.mid.withValues(alpha: .62)),
+                child: Icon(icon, size: 42, color: AppColors.gold500.withValues(alpha: .92)),
               ),
             ],
           ),
