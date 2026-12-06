@@ -837,7 +837,7 @@ class SoftBackdropPainter extends CustomPainter {
         ).createShader(wash),
     );
 
-    _ribbon(
+    paintSilkRibbon(
       canvas,
       w,
       // Upper edge and lower edge of the ribbon, as (start, c1, c2, end) heights.
@@ -846,7 +846,7 @@ class SoftBackdropPainter extends CustomPainter {
       color: AppColors.brand400,
       alpha: 0.24,
     );
-    _ribbon(
+    paintSilkRibbon(
       canvas,
       w,
       top: [h * 0.80, h * 0.70, h * 0.92, h * 0.74],
@@ -856,37 +856,37 @@ class SoftBackdropPainter extends CustomPainter {
     );
   }
 
-  /// Fine lines spread between two cubic curves across the full width,
-  /// strongest in the middle of the ribbon and fading at its edges.
-  static void _ribbon(
-    Canvas canvas,
-    double w, {
-    required List<double> top,
-    required List<double> bottom,
-    required Color color,
-    required double alpha,
-  }) {
-    const lines = 26;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..isAntiAlias = true;
-    for (var i = 0; i <= lines; i++) {
-      final t = i / lines;
-      double at(int k) => top[k] + (bottom[k] - top[k]) * t;
-      // A slight sway per line, so the ribbon twists instead of stacking.
-      final sway = (t - 0.5) * w * 0.12;
-      final edge = 1 - (2 * t - 1).abs(); // 0 at the edges, 1 in the middle
-      paint.color = color.withValues(alpha: alpha * (0.35 + 0.65 * edge));
-      canvas.drawPath(
-        Path()
-          ..moveTo(-w * 0.05, at(0))
-          ..cubicTo(w * 0.30 + sway, at(1), w * 0.62 - sway, at(2), w * 1.05, at(3)),
-        paint,
-      );
-    }
-  }
-
   @override
   bool shouldRepaint(SoftBackdropPainter old) => false;
+}
+
+/// Fine lines spread between two cubic curves across the full width,
+/// strongest in the middle of the ribbon and fading at its edges.
+void paintSilkRibbon(
+  Canvas canvas,
+  double w, {
+  required List<double> top,
+  required List<double> bottom,
+  required Color color,
+  required double alpha,
+}) {
+  const lines = 26;
+  final paint = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1
+    ..isAntiAlias = true;
+  for (var i = 0; i <= lines; i++) {
+    final t = i / lines;
+    double at(int k) => top[k] + (bottom[k] - top[k]) * t;
+    // A slight sway per line, so the ribbon twists instead of stacking.
+    final sway = (t - 0.5) * w * 0.12;
+    final edge = 1 - (2 * t - 1).abs(); // 0 at the edges, 1 in the middle
+    paint.color = color.withValues(alpha: alpha * (0.35 + 0.65 * edge));
+    canvas.drawPath(
+      Path()
+        ..moveTo(-w * 0.05, at(0))
+        ..cubicTo(w * 0.30 + sway, at(1), w * 0.62 - sway, at(2), w * 1.05, at(3)),
+      paint,
+    );
+  }
 }

@@ -660,6 +660,24 @@ class ClassicSoftBackdropPainter extends CustomPainter {
           colors: [AppColors.brand50, AppColors.brand50.withValues(alpha: 0)],
         ).createShader(top),
     );
+    // The same silk-line ribbons as every other screen (owner, 2026-12-06),
+    // placed below Home's hero, where its cards and lists sit.
+    paintSilkRibbon(
+      canvas,
+      size.width,
+      top: [size.height * 0.50, size.height * 0.42, size.height * 0.62, size.height * 0.46],
+      bottom: [size.height * 0.60, size.height * 0.58, size.height * 0.70, size.height * 0.58],
+      color: AppColors.brand400,
+      alpha: 0.22,
+    );
+    paintSilkRibbon(
+      canvas,
+      size.width,
+      top: [size.height * 0.84, size.height * 0.76, size.height * 0.94, size.height * 0.78],
+      bottom: [size.height * 0.92, size.height * 0.90, size.height * 1.0, size.height * 0.88],
+      color: AppColors.brand400,
+      alpha: 0.16,
+    );
   }
 
   @override
