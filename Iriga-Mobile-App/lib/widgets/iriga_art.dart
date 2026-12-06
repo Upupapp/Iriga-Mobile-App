@@ -281,7 +281,8 @@ class BackdropPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// The page canvas behind every screen ([SoftBackdropPainter]).
+/// The page canvas behind every screen ([SoftBackdropPainter]): Mist with a
+/// faint blue wash and two silk-line ribbons.
 class GlassBackdrop extends StatelessWidget {
   final Widget child;
   const GlassBackdrop({super.key, required this.child});
@@ -817,8 +818,73 @@ class SoftBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Flat canvas (2026-12 redesign): the quiet Mist ground, no wash.
-    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.background);
+    final w = size.width, h = size.height;
+    final rect = Offset.zero & size;
+    // The Mist ground (2026-12 redesign).
+    canvas.drawRect(rect, Paint()..color = AppColors.background);
+
+    // A touch of colour (owner, 2026-12-06: "a slight detail at the
+    // background, a gradient or a flowing wave"): a faint Iriga Blue wash
+    // from the top right, and two ribbons of fine lines flowing across, as
+    // if drawn in silk. Quiet on purpose: it shows in the gaps between
+    // white cards and never behind text at a strength that costs contrast.
+    final wash = Rect.fromCircle(center: Offset(w * 1.05, -h * 0.05), radius: w * 1.1);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [AppColors.brand100.withValues(alpha: 0.75), AppColors.brand100.withValues(alpha: 0)],
+        ).createShader(wash),
+    );
+
+    _ribbon(
+      canvas,
+      w,
+      // Upper edge and lower edge of the ribbon, as (start, c1, c2, end) heights.
+      top: [h * 0.16, h * 0.02, h * 0.30, h * 0.10],
+      bottom: [h * 0.26, h * 0.20, h * 0.40, h * 0.24],
+      color: AppColors.brand400,
+      alpha: 0.24,
+    );
+    _ribbon(
+      canvas,
+      w,
+      top: [h * 0.80, h * 0.70, h * 0.92, h * 0.74],
+      bottom: [h * 0.88, h * 0.86, h * 0.98, h * 0.84],
+      color: AppColors.brand400,
+      alpha: 0.18,
+    );
+  }
+
+  /// Fine lines spread between two cubic curves across the full width,
+  /// strongest in the middle of the ribbon and fading at its edges.
+  static void _ribbon(
+    Canvas canvas,
+    double w, {
+    required List<double> top,
+    required List<double> bottom,
+    required Color color,
+    required double alpha,
+  }) {
+    const lines = 26;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..isAntiAlias = true;
+    for (var i = 0; i <= lines; i++) {
+      final t = i / lines;
+      double at(int k) => top[k] + (bottom[k] - top[k]) * t;
+      // A slight sway per line, so the ribbon twists instead of stacking.
+      final sway = (t - 0.5) * w * 0.12;
+      final edge = 1 - (2 * t - 1).abs(); // 0 at the edges, 1 in the middle
+      paint.color = color.withValues(alpha: alpha * (0.35 + 0.65 * edge));
+      canvas.drawPath(
+        Path()
+          ..moveTo(-w * 0.05, at(0))
+          ..cubicTo(w * 0.30 + sway, at(1), w * 0.62 - sway, at(2), w * 1.05, at(3)),
+        paint,
+      );
+    }
   }
 
   @override

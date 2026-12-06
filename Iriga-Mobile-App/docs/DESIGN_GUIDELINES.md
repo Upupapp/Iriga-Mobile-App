@@ -224,8 +224,11 @@ those on Home only; every other screen uses the flat primitives below.
 
 - **Navy = identity and structure. Ribbon Yellow = the one main action. Brand blue = focus,
   links, selection. White = content. Status hues = status.** Nothing is coloured for decoration.
-- **The canvas is quiet.** `SoftBackdropPainter` paints flat `AppColors.background` (Mist). No
-  wash, no blobs. Colour blocks live only in brand moments: splash, onboarding, sign-in, the
+- **The canvas is quiet.** `SoftBackdropPainter` paints `AppColors.background` (Mist) with one
+  touch of colour (owner, 2026-12-06): a faint `brand100` wash from the top right and two ribbons
+  of fine `brand400` lines flowing across, near the top and the bottom. Keep it that faint: it
+  fills the gaps between white cards and never sits behind text strongly enough to cost contrast.
+  No blobs. Colour blocks live only in brand moments: splash, onboarding, sign-in, the
   Home summary card, banners, `NavyBand`, the profile and drawer headers, the Digital ID.
 - **Surfaces are flat.** `GlassSurface` / `AppCard` (and its `.glass` / `.frosted` names) is
   solid white, a 1px `slate200` hairline, the one low shadow, radius 16. A status tone washes a
